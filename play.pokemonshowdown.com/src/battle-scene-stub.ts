@@ -55,6 +55,7 @@ export class BattleSceneStub {
 	updateSidebar(side: Side): void { }
 	updateSidebars(): void { }
 	updateStatbars(): void { }
+	replaceDataPreviewPokemon(previous: Pokemon, next: Pokemon) {}
 	updateDataPreview(pokemon?: Pokemon): void { }
 	showDataPreview(target: string): string | undefined { return undefined; }
 	updateWeather(instant?: boolean): void { }

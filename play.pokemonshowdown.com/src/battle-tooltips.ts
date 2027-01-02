@@ -3095,7 +3095,19 @@ export class BattleTooltips {
 	}
 	getPokemonTypes(pokemon: Pokemon | ServerPokemon, preterastallized = false): readonly Dex.TypeName[] {
 		if (!(pokemon as Pokemon).getTypes) {
-			return this.battle.dex.species.get(pokemon.speciesForme).types;
+			const member = this.battle.sides.flatMap(side => side.pokemon)
+				.find(candidate => candidate.ident && candidate.ident === pokemon.ident);
+			const index = this.battle.myPokemon?.indexOf(pokemon as ServerPokemon) ?? -1;
+			const known = member || (index >= 0 ? this.battle.mySide.pokemon[index] : null);
+			if (known?.moddedType.length) return known.getTypeList(undefined, preterastallized);
+			const species = this.battle.dex.species.get(pokemon.speciesForme);
+			if (Dex.getTeambuilderMods(this.battle.format.id).some(mod => ['camomons', 'camove'].includes(mod))) {
+				const types = Dex.getTeambuilderTypes(species, this.battle.format.id, {
+					species: species.name, moves: (pokemon as ServerPokemon).moves,
+				});
+				if (types.length) return types;
+			}
+			return species.types;
 		}
 
 		return (pokemon as Pokemon).getTypeList(undefined, preterastallized);

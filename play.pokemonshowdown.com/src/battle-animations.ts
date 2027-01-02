@@ -136,6 +136,11 @@ export class BattleScene implements BattleSceneStub {
 	private dataPreviewLoading = false;
 	private dataPreviewGeneration = 0;
 
+	replaceDataPreviewPokemon(previous: Pokemon, next: Pokemon) {
+		const entry = this.dataPreviews.find(preview => preview.pokemon === previous);
+		if (entry) entry.pokemon = next;
+	}
+
 	updateDataPreview(changedPokemon?: Pokemon) {
 		if (!this.battle.dataPreview) return;
 		if (!window.BattleTeambuilderTable) {
@@ -151,6 +156,9 @@ export class BattleScene implements BattleSceneStub {
 			return;
 		}
 		const pokemon = this.battle.sides.flatMap(side => side.active);
+		if (!pokemon.some(Boolean)) {
+			pokemon.push(...this.battle.sides.flatMap(side => side.pokemon.filter(member => member.moddedType.length)));
+		}
 		if (changedPokemon && !pokemon.includes(changedPokemon)) pokemon.push(changedPokemon);
 		pokemon.forEach(member => {
 			if (!member?.details || !member.speciesForme) return;

@@ -805,6 +805,10 @@ export class Side {
 			poke.item = oldPokemon.item;
 			poke.baseAbility = oldPokemon.baseAbility;
 			poke.teraType = oldPokemon.teraType;
+			if (oldPokemon.getSpecies().baseSpecies === poke.getSpecies().baseSpecies) {
+				poke.moddedType = oldPokemon.moddedType.slice();
+			}
+			this.battle.scene.replaceDataPreviewPokemon(oldPokemon, poke);
 		}
 
 		if (!poke.ability && poke.baseAbility) poke.ability = poke.baseAbility;
@@ -1187,6 +1191,7 @@ export class Battle {
 	ignoreNicks = !!Dex.prefs('ignorenicks');
 	ignoreOpponent = !!Dex.prefs('ignoreopp');
 	dataPreview = !!Dex.prefs('datapreview');
+	private teamTypePreviewSide = 0;
 	ignoreSpects = !!Dex.prefs('ignorespects');
 	debug: boolean;
 	joinButtons = false;
@@ -3743,8 +3748,14 @@ export class Battle {
 			break;
 		}
 		case 'clearpoke': {
+			this.teamTypePreviewSide = 0;
 			this.p1.clearPokemon();
 			this.p2.clearPokemon();
+			break;
+		}
+		case 'raw': {
+			this.rememberTeamPreviewTypes(args[1]);
+			this.log(args, undefined, preempt);
 			break;
 		}
 		case 'poke': {
@@ -3965,6 +3976,25 @@ export class Battle {
 				this.scene.updateBgm();
 			}
 		}
+	}
+	/** Team Type Preview currently publishes its revealed typings as psicon rows. */
+	private rememberTeamPreviewTypes(html: string) {
+		if (this.turn >= 0 || !html.startsWith('<span style="white-space:nowrap">')) return;
+		const side = this.sides[this.teamTypePreviewSide];
+		if (!side?.pokemon.length) return;
+		const entries = Array.from(html.matchAll(/<psicon pokemon="([a-z0-9-]+)"\s*\/>([\s\S]*?)(?=<psicon pokemon=|$)/gi));
+		if (entries.length !== side.pokemon.length) return;
+		const types = entries.map(entry => Array.from(entry[2].matchAll(/<psicon type="([a-z]+)"\s*\/>/gi))
+			.map(icon => this.dex.types.get(icon[1]).name));
+		if (entries.some((entry, i) => !types[i].length || types[i].length > 3 ||
+			types[i].some(type => !this.dex.types.get(type).exists) ||
+			this.dex.species.get(entry[1]).baseSpecies !== side.pokemon[i].getSpecies().baseSpecies)) return;
+		this.teamTypePreviewSide++;
+		side.pokemon.forEach((pokemon, i) => {
+			pokemon.moddedType = types[i] as Dex.TypeName[];
+			if (this.dataPreview) this.scene.updateDataPreview(pokemon);
+		});
+		this.scene.updateSidebar(side);
 	}
 	setDataPreview(enabled: boolean) {
 		this.dataPreview = enabled;
