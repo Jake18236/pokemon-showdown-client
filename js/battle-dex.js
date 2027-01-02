@@ -3130,6 +3130,10 @@ data.tier=_this.species.get(id.slice(0,-5)).tier;
 if(!data.tier&&data.baseSpecies&&toID(data.baseSpecies)!==id){
 data.tier=_this.species.get(data.baseSpecies).tier;
 }
+
+if(!data.tags&&data.baseSpecies&&toID(data.baseSpecies)!==id){
+data.tags=_this.species.get(data.baseSpecies).tags;
+}
 data.nfe=data.id==='dipplin'||!!((_evos=data.evos)!=null&&_evos.some(function(evo){
 var evoSpecies=_this.species.get(evo);
 return!evoSpecies.isNonstandard||evoSpecies.isNonstandard===data.isNonstandard||
