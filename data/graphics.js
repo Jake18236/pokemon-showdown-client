@@ -2879,7 +2879,7 @@ this.updateStatbar(pokemon,updatePrevhp,updateHp);
 }
 };_proto3.
 
-updateStatbar=function updateStatbar(pokemon,updatePrevhp,updateHp){var _pokemon$volatiles$ty;
+updateStatbar=function updateStatbar(pokemon,updatePrevhp,updateHp){
 if(!this.scene.animating)return;
 if(!pokemon.isActive()){
 if(this.$statbar)this.$statbar.hide();
@@ -2927,10 +2927,13 @@ status+='<span class="frz">FRZ</span> ';
 }
 if(pokemon.terastallized){
 status+="<img src=\""+Dex.resourcePrefix+"sprites/types/"+encodeURIComponent(pokemon.terastallized)+".png\" alt=\""+pokemon.terastallized+"\" class=\"pixelated\" /> ";
-}else if((_pokemon$volatiles$ty=pokemon.volatiles.typechange)!=null&&_pokemon$volatiles$ty[1]){
-var types=pokemon.volatiles.typechange[1].split('/');for(var _i32=0;_i32<
+}else{
+var types=pokemon.getTypes(undefined,true)[0];
+if(pokemon.volatiles.typechange||pokemon.moddedType.length||
+types.some(function(type,i){return type!==pokemon.getSpecies().types[i];})){for(var _i32=0;_i32<
 types.length;_i32++){var type=types[_i32];
 status+='<img src="'+Dex.resourcePrefix+'sprites/types/'+encodeURIComponent(type)+'.png" alt="'+type+'" class="pixelated" /> ';
+}
 }
 }
 if(pokemon.volatiles.typeadd){

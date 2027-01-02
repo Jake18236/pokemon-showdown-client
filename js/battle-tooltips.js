@@ -1,4 +1,4 @@
-"use strict";/**
+"use strict";function _callSpread(a,e,l){return a.apply(e,l);}/**
  * Pokemon Showdown Tooltips
  *
  * A file for generating tooltips for battles. This should be IE7+ and
@@ -1655,33 +1655,102 @@ return 0;
 
 
 
-getSpeedRange=function getSpeedRange(pokemon){var _pokemon$volatiles$tr;
-var tr=Math.trunc||Math.floor;
+getSpeedRange=function getSpeedRange(pokemon){var _this4=this;
+var natureSwap=Dex.getTeambuilderMods(this.battle.format.id).includes('natureswap');
+var calculate=function(species){var nature=arguments.length>1&&arguments[1]!==undefined?arguments[1]:pokemon.nature;return _this4.hasCustomStatRules()&&
+!_this4.battle.rules['Overflow Stat Mod']?
+[_this4.speedRangeForSpecies(pokemon,species,nature,false),
+_this4.speedRangeForSpecies(pokemon,species,nature,true)]:
+[_this4.speedRangeForSpecies(pokemon,species,nature)];};
+var ranges=this.getSpeedSpecies(pokemon).flatMap(function(species){
+if(!natureSwap)return calculate(species);
+var natures=pokemon.nature?[pokemon.nature]:Object.keys(BattleNatures);
+return natures.flatMap(function(nature){return calculate(Object.assign({},
+species,{baseStats:Dex.getNatureSwapStats(species.baseStats,BattleNatures[nature])}),nature);});
+});
+return{
+min:_callSpread(Math.min,Math,ranges.map(function(range){return range.min;})),
+ev0:_callSpread(Math.min,Math,ranges.map(function(range){return range.ev0;})),
+ev252:_callSpread(Math.max,Math,ranges.map(function(range){return range.ev252;})),
+max:_callSpread(Math.max,Math,ranges.map(function(range){return range.max;}))
+};
+};_proto2.
+
+hasCustomStatRules=function hasCustomStatRules(){
+var battle=this.battle;
+var known=Dex.getTeambuilderMods(battle.format.id);
+return Object.keys(battle.rules).some(function(rule){return(
+['badnboosted','flipped','350cup','scalemons','tiershift','reevolution','franticfusions','crossevolution'].
+includes(toID(rule).replace(/mod$/,''))&&!known.includes(toID(rule).replace(/mod$/,'')));});
+};_proto2.
+
+getSpeedSpecies=function getSpeedSpecies(pokemon){var _this5=this;
+var battle=this.battle;
+var prefix="gen9"+(battle.format.isChampions?'champions':'');
+var custom=this.hasCustomStatRules();
+
+
+var prefixes=battle.format.isNatDex?[prefix+'nationaldex']:
+custom?[prefix,prefix+'nationaldex']:[prefix];
+return prefixes.flatMap(function(formatPrefix){return _this5.modifiedSpeedSpecies(pokemon,formatPrefix);});
+};_proto2.
+
+modifiedSpeedSpecies=function modifiedSpeedSpecies(pokemon,prefix){var _pokemon$volatiles$tr;
+var battle=this.battle;
 var species=pokemon.getSpecies();
-var enforceRange=function(spe){return Math.min(Math.max(spe,1),255);};
-var rules=this.battle.rules;
+var transformed=(_pokemon$volatiles$tr=pokemon.volatiles.transform)==null?void 0:_pokemon$volatiles$tr[1];
+var megaItem=(transformed||pokemon).megaItem;
+if(megaItem&&!species.isMega&&!species.isPrimal){
+
+
+species=Object.assign({},Dex.getMixAndMegaSpecies(species,prefix+"mixandmega",megaItem),{bst:species.bst});
+}
+var modifiers={
+badnboosted:2,flipped:2,'350cup':2,scalemons:1,
+tiershift:0,reevolution:0,franticfusions:0,crossevolution:0
+};
+var announced=Object.keys(battle.rules).map(function(rule){return toID(rule).replace(/mod$/,'');});
+var active=Object.keys(modifiers).filter(function(mod){return announced.includes(mod)||
+Dex.getTeambuilderMods(battle.format.id).includes(mod);});
+var candidates=[species];
+[2,1,0].forEach(function(priority){
+var group=active.filter(function(mod){return modifiers[mod]===priority;});
+var apply=function(current,remaining){
+if(!remaining.length)return[current];
+return remaining.flatMap(function(mod){
+var item=pokemon.megaItem||pokemon.item||pokemon.prevItem;
+var ability=pokemon.baseAbility||pokemon.ability;
+var tierShift=mod==='tiershift'&&!prefix.includes('nationaldex');
+var items=tierShift&&!item?['','Light Clay','Quick Claw','Damp Rock']:[item];
+var abilities=tierShift&&!ability?['','Drought']:[ability];
+return items.flatMap(function(heldItem){return abilities.flatMap(function(baseAbility){
+var stats=Dex.getTeambuilderStats(current,prefix+mod,{
+species:current.name,name:pokemon.name,item:heldItem,ability:baseAbility
+});
+var next=Object.assign({},current,{baseStats:stats,bst:Object.values(stats).reduce(function(a,b){return a+b;},0)});
+return apply(next,remaining.filter(function(other){return other!==mod;}));
+});});
+});
+};
+
+
+var seen=[];
+candidates=candidates.flatMap(function(current){return apply(current,group);}).filter(function(current){
+var key=JSON.stringify(current.baseStats);
+if(seen.includes(key))return false;
+seen.push(key);
+return true;
+});
+});
+return candidates;
+};_proto2.
+
+speedRangeForSpecies=function speedRangeForSpecies(
+pokemon,species)
+{var _pokemon$volatiles$tr2,_window$BattleTeambui,_this6=this;var natureName=arguments.length>2&&arguments[2]!==undefined?arguments[2]:pokemon.nature;var overflowOverride=arguments.length>3?arguments[3]:undefined;
+var tr=Math.trunc||Math.floor;
 var baseSpe=species.baseStats.spe;
-if(rules['Scalemons Mod']){
-var bstWithoutHp=species.bst-species.baseStats.hp;
-var scale=600-species.baseStats.hp;
-baseSpe=enforceRange(tr(baseSpe*scale/bstWithoutHp));
-}
-if(rules['Frantic Fusions Mod']){
-var fusionSpecies=this.battle.dex.species.get(pokemon.name);
-if(fusionSpecies.exists&&fusionSpecies.name!==species.name){
-baseSpe+=tr(fusionSpecies.baseStats.spe/4);
-baseSpe=enforceRange(baseSpe);
-}
-}
-if(rules['Flipped Mod']){
-baseSpe=species.baseStats.hp;
-baseSpe=enforceRange(baseSpe);
-}
-if(rules['350 Cup Mod']&&species.bst<=350){
-baseSpe*=2;
-baseSpe=enforceRange(baseSpe);
-}
-var level=((_pokemon$volatiles$tr=pokemon.volatiles.transform)==null?void 0:_pokemon$volatiles$tr[4])||pokemon.level;
+var level=((_pokemon$volatiles$tr2=pokemon.volatiles.transform)==null?void 0:_pokemon$volatiles$tr2[4])||pokemon.level;
 var tier=this.battle.tier;
 var random=tier.includes('Random');
 var gen=this.battle.gen;
@@ -1692,13 +1761,25 @@ if(random){
 minNatureMult=1;
 maxNatureMult=1;
 }
-if(pokemon.nature){
-var nature=BattleNatures[pokemon.nature];
+if(natureName){
+var nature=BattleNatures[natureName];
 if(nature.minus==='spe')maxNatureMult=0.9;else
 if(nature.plus==='spe')minNatureMult=1.1;else
 minNatureMult=maxNatureMult=1;
 }
 
+var natureSwap=Dex.getTeambuilderMods(this.battle.format.id).includes('natureswap');
+if(natureSwap&&minNatureMult===0.9)minNatureMult=1;
+if(natureSwap&&maxNatureMult===0.9)maxNatureMult=1;
+var formatRules=((_window$BattleTeambui=window.BattleTeambuilderTable)==null||(_window$BattleTeambui=_window$BattleTeambui.battleStatRules)==null?void 0:_window$BattleTeambui[this.battle.format.id])||[];
+var overflow=overflowOverride!=null?overflowOverride:
+!!this.battle.rules['Overflow Stat Mod']||formatRules.includes('overflowstatmod');
+var applyNature=function(raw,nature){
+if(nature===1)return raw;
+if(overflow)raw=Math.min(raw,nature===1.1?595:728);
+return tr((raw*(nature===1.1?110:90)&65535)/100);
+};
+var natures=minNatureMult===maxNatureMult?[minNatureMult]:[minNatureMult,1,maxNatureMult];
 var min;
 var ev0;
 var ev252;
@@ -1718,14 +1799,16 @@ ev0=spe();
 ev252=ev0;
 max=spe(31,maxNatureMult);
 
-}else if(tier.includes('Champions')){
+}else if(this.battle.format.isChampions){
 var _spe=function(){var sp=arguments.length>0&&arguments[0]!==undefined?arguments[0]:32;var nature=arguments.length>1&&arguments[1]!==undefined?arguments[1]:1;return(
-tr(Dex.getChampionsStat('spe',baseSpe,sp,level)*nature));};
+applyNature(Dex.getChampionsStat('spe',baseSpe,sp,
+_this6.battle.rules['Level Clause Mod']||formatRules.includes('levelclausemod')?level:50),nature));};
 
-min=_spe(0,minNatureMult);
+var speeds=natures.flatMap(function(nature){return Array.from({length:random?12:33},function(_,sp){return _spe(sp,nature);});});
+min=Math.min.apply(Math,speeds);
 ev0=_spe(0);
 ev252=_spe();
-max=_spe(random?11:32,maxNatureMult);
+max=Math.max.apply(Math,speeds);
 
 }else if(gen<3){
 var _spe2=function(){var ev=arguments.length>0&&arguments[0]!==undefined?arguments[0]:63;var dv=arguments.length>1&&arguments[1]!==undefined?arguments[1]:30;return(
@@ -1738,12 +1821,16 @@ max=ev252;
 
 }else{
 var _spe3=function(){var ev=arguments.length>0&&arguments[0]!==undefined?arguments[0]:252;var iv=arguments.length>1&&arguments[1]!==undefined?arguments[1]:31;var nature=arguments.length>2&&arguments[2]!==undefined?arguments[2]:1;return(
-tr(tr((2*baseSpe+iv+ev/4)*level/100+5)*nature));};
+applyNature(tr((2*baseSpe+iv+Math.floor(ev/4))*level/100+5),nature));};
 
-min=_spe3(0,0,minNatureMult);
+
+
+var _speeds=natures.flatMap(function(nature){return Array.from({length:random?53:95},function(_,value){return(
+_spe3(0,value,nature));});});
+min=Math.min.apply(Math,_speeds);
 ev0=_spe3(0);
 ev252=_spe3();
-max=_spe3(random?84:252,31,maxNatureMult);
+max=Math.max.apply(Math,_speeds);
 }
 
 return{min:min,ev0:ev0,ev252:ev252,max:max};
@@ -3000,7 +3087,7 @@ clientPokemon,
 serverPokemon,
 isActive,
 hidePossible)
-{var _this4=this;
+{var _this7=this;
 var text='';
 var abilityData=this.getPokemonAbilityData(clientPokemon,serverPokemon);
 if(!isActive){
@@ -3022,7 +3109,7 @@ if(!text&&abilityData.possibilities.length&&!hidePossible&&
 !(tier.includes('Almost Any Ability')||tier.includes('Hackmons')||
 tier.includes('Inheritance')||tier.includes('Metronome'))){
 var parenthetical='';for(var _i68=0,_abilityData$possibil2=
-abilityData.possibilities.map(function(ability){return TL(_this4.battle.dex.abilities.get(ability));});_i68<_abilityData$possibil2.length;_i68++){var next=_abilityData$possibil2[_i68];
+abilityData.possibilities.map(function(ability){return TL(_this7.battle.dex.abilities.get(ability));});_i68<_abilityData$possibil2.length;_i68++){var next=_abilityData$possibil2[_i68];
 parenthetical=parenthetical?parenthetical+TL([", ",""],next):next;
 }
 text='<small>'+TL.label(TL(["Ability"]))+'</small>'+TL(["?"])+TL([" (",")"],parenthetical);
@@ -3380,7 +3467,7 @@ return evTotal;
 };_proto3.
 guessEVs=function guessEVs(
 set,role)
-{var _this5=this;
+{var _this8=this;
 if(!set)return{};
 if(role==='?')return{};
 var species=this.dex.species.get(set.species||set.name);
@@ -3509,7 +3596,7 @@ var ensureHPDivisibility=function(currentEVTotal){
 var hpDivisibility=0;
 var hpShouldBeDivisible=false;
 var hp=evs['hp']||0;
-var hpStat=_this5.getStat('hp',set,hp,1);
+var hpStat=_this8.getStat('hp',set,hp,1);
 if((set.item==='Leftovers'||set.item==='Black Sludge')&&hasMove['substitute']&&hpStat!==404){
 hpDivisibility=4;
 }else if(set.item==='Leftovers'||set.item==='Black Sludge'){
@@ -3531,15 +3618,15 @@ hpDivisibility=8;
 if(hpDivisibility){
 while(hp<maxPoints&&currentEVTotal<totalPoints&&!(hpStat%hpDivisibility)!==hpShouldBeDivisible){
 hp+=step;
-hpStat=_this5.getStat('hp',set,hp,1);
+hpStat=_this8.getStat('hp',set,hp,1);
 currentEVTotal+=step;
 }
 while(hp>0&&!(hpStat%hpDivisibility)!==hpShouldBeDivisible){
 hp-=step;
-hpStat=_this5.getStat('hp',set,hp,1);
+hpStat=_this8.getStat('hp',set,hp,1);
 currentEVTotal-=step;
 }
-while(hp>0&&hpStat===_this5.getStat('hp',set,hp-step,1)){
+while(hp>0&&hpStat===_this8.getStat('hp',set,hp-step,1)){
 hp-=step;
 currentEVTotal-=step;
 }

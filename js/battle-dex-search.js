@@ -418,11 +418,12 @@ banned.push(row);
 seen.push(row[1]);
 }
 if(!banned.length)return rows;
-if(this.sortCol&&!['type','ability'].includes(this.sortCol))search.sort(banned,this.sortCol,this.reverseSort);
+search.sort(banned,this.sortCol&&!['type','ability'].includes(this.sortCol)?this.sortCol:'name',
+this.reverseSort);
 var clean=this.cleanSections(rest);
 var illegal=clean.findIndex(function(row){return row[0]==='header'&&(
 row[1]===TL(["Illegal results"])||row[1]===TL(["Illegal Pok\xE9mon"]));});
-_callSpread(clean.splice,clean,[illegal<0?clean.length:illegal,0,['header',TL(["Banned"])]].concat(banned));
+_callSpread(clean.splice,clean,[illegal<0?clean.length:illegal,0,['header',TL(["Banned Pok\xE9mon"])]].concat(banned));
 return clean;
 };_proto.
 
@@ -1018,7 +1019,7 @@ var query=toID(this.getAutocompleteQuery());
 for(var end=1;end<=name.length;end++){
 if(toID(name.slice(0,end))===query)return end;
 }
-return name.length;
+return 0;
 };_proto.
 
 getPokemonSelection=function getPokemonSelection(name){var _this$typedSearch18,_this$filters4,_this$filters5;

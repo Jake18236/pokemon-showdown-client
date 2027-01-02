@@ -115,7 +115,9 @@ Pokemon=function(){
 
 
 
-function Pokemon(data,side){this.name='';this.speciesForme='';this.ident='';this.details='';this.searchid='';this.side=void 0;this.slot=0;this.fainted=false;this.hp=0;this.maxhp=1000;this.level=100;this.gender='N';this.shiny=false;this.hpcolor='g';this.moves=[];this.ability='';this.baseAbility='';this.item='';this.itemEffect='';this.prevItem='';this.prevItemEffect='';this.nature=undefined;this.terastallized='';this.teraType='';this.moddedType=[];this.boosts={};this.status='';this.statusStage=0;this.volatiles={};this.turnstatuses={};this.movestatuses={};this.lastMove='';this.moveTrack=[];this.statusData={sleepTurns:0,toxicTurns:0};this.timesAttacked=0;this.sprite=void 0;
+
+
+function Pokemon(data,side){this.name='';this.speciesForme='';this.ident='';this.details='';this.searchid='';this.side=void 0;this.slot=0;this.fainted=false;this.hp=0;this.maxhp=1000;this.level=100;this.gender='N';this.shiny=false;this.hpcolor='g';this.moves=[];this.ability='';this.baseAbility='';this.item='';this.itemEffect='';this.prevItem='';this.megaItem='';this.prevItemEffect='';this.nature=undefined;this.terastallized='';this.teraType='';this.moddedType=[];this.boosts={};this.status='';this.statusStage=0;this.volatiles={};this.turnstatuses={};this.movestatuses={};this.lastMove='';this.moveTrack=[];this.statusData={sleepTurns:0,toxicTurns:0};this.timesAttacked=0;this.sprite=void 0;
 this.side=side;
 this.speciesForme=data.speciesForme;
 
@@ -521,6 +523,9 @@ types=this.volatiles.typechange[1].split('/');
 types=this.moddedType;
 }else{
 types=this.getSpecies(serverPokemon).types;
+if(Dex.getTeambuilderMods(this.side.battle.format.id).includes('thecardgame')){
+types=types.map(function(type){return Dex.getCardGameType(type);}).filter(function(type,i,all){return all.indexOf(type)===i;});
+}
 }
 if(this.hasTurnstatus('roost')&&types.includes('Flying')){
 types=types.filter(function(typeName){return typeName!=='Flying';});
@@ -2620,6 +2625,7 @@ var _poke28=this.getPokemon(args[1]);
 var _item4=Dex.items.get(args[3]);
 if(args[3]){
 _poke28.item=_item4.name;
+_poke28.megaItem=_item4.name;
 }
 this.log(args,kwArgs);
 break;
