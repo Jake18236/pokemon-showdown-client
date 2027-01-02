@@ -55,6 +55,7 @@ updateGen=function updateGen(){};_proto.
 updateSidebar=function updateSidebar(side){};_proto.
 updateSidebars=function updateSidebars(){};_proto.
 updateStatbars=function updateStatbars(){};_proto.
+replaceDataPreviewPokemon=function replaceDataPreviewPokemon(previous,next){};_proto.
 updateDataPreview=function updateDataPreview(pokemon){};_proto.
 showDataPreview=function showDataPreview(target){return undefined;};_proto.
 updateWeather=function updateWeather(instant){};_proto.

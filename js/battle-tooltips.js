@@ -3094,8 +3094,20 @@ value.itemModify(1.1);
 return value;
 };_proto2.
 getPokemonTypes=function getPokemonTypes(pokemon){var preterastallized=arguments.length>1&&arguments[1]!==undefined?arguments[1]:false;
-if(!pokemon.getTypes){
-return this.battle.dex.species.get(pokemon.speciesForme).types;
+if(!pokemon.getTypes){var _this$battle$myPokemo,_this$battle$myPokemo2;
+var member=this.battle.sides.flatMap(function(side){return side.pokemon;}).
+find(function(candidate){return candidate.ident&&candidate.ident===pokemon.ident;});
+var index=(_this$battle$myPokemo=(_this$battle$myPokemo2=this.battle.myPokemon)==null?void 0:_this$battle$myPokemo2.indexOf(pokemon))!=null?_this$battle$myPokemo:-1;
+var known=member||(index>=0?this.battle.mySide.pokemon[index]:null);
+if(known!=null&&known.moddedType.length)return known.getTypeList(undefined,preterastallized);
+var species=this.battle.dex.species.get(pokemon.speciesForme);
+if(Dex.getTeambuilderMods(this.battle.format.id).some(function(mod){return['camomons','camove'].includes(mod);})){
+var types=Dex.getTeambuilderTypes(species,this.battle.format.id,{
+species:species.name,moves:pokemon.moves
+});
+if(types.length)return types;
+}
+return species.types;
 }
 
 return pokemon.getTypeList(undefined,preterastallized);

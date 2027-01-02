@@ -805,6 +805,10 @@ if(oldPokemon){
 poke.item=oldPokemon.item;
 poke.baseAbility=oldPokemon.baseAbility;
 poke.teraType=oldPokemon.teraType;
+if(oldPokemon.getSpecies().baseSpecies===poke.getSpecies().baseSpecies){
+poke.moddedType=oldPokemon.moddedType.slice();
+}
+this.battle.scene.replaceDataPreviewPokemon(oldPokemon,poke);
 }
 
 if(!poke.ability&&poke.baseAbility)poke.ability=poke.baseAbility;
@@ -1198,6 +1202,7 @@ Battle=function(){
 
 
 
+
 function Battle()
 
 
@@ -1209,7 +1214,7 @@ function Battle()
 
 
 
-{var _this=this;var options=arguments.length>0&&arguments[0]!==undefined?arguments[0]:{};this.scene=void 0;this.viewpointSwitched=false;this.stepQueue=void 0;this.preemptStepQueue=[];this.waitForAnimations=true;this.currentStep=0;this.seeking=null;this.activeMoveIsSpread=null;this.subscription=void 0;this.mute=false;this.messageFadeTime=300;this.messageShownTime=1;this.turnsSinceMoved=0;this.turn=-1;this.atQueueEnd=false;this.started=false;this.ended=false;this.isReplay=false;this.usesUpkeep=false;this.weather='';this.pseudoWeather=[];this.weatherTimeLeft=0;this.weatherMinTimeLeft=0;this.mySide=null;this.nearSide=null;this.farSide=null;this.p1=null;this.p2=null;this.p3=null;this.p4=null;this.pokemonControlled=0;this.sides=null;this.myPokemon=null;this.myAllyPokemon=null;this.lastMove='';this.gen=8;this.dex=Dex;this.teamPreviewCount=0;this.speciesClause=false;this.tier='';this.format=Dex.formats.get('');this.gameType='singles';this.compatMode=true;this.rated=false;this.rules={};this.isBlitz=false;this.reportExactHP=false;this.hpPercentageMod=false;this.endLastTurnPending=false;this.totalTimeLeft=0;this.graceTimeLeft=0;this.kickingInactive=false;this.id='';this.roomid='';this.hardcoreMode=false;this.ignoreNicks=!!Dex.prefs('ignorenicks');this.ignoreOpponent=!!Dex.prefs('ignoreopp');this.dataPreview=!!Dex.prefs('datapreview');this.ignoreSpects=!!Dex.prefs('ignorespects');this.debug=void 0;this.joinButtons=false;this.autoresize=void 0;this.paused=void 0;this.
+{var _this=this;var options=arguments.length>0&&arguments[0]!==undefined?arguments[0]:{};this.scene=void 0;this.viewpointSwitched=false;this.stepQueue=void 0;this.preemptStepQueue=[];this.waitForAnimations=true;this.currentStep=0;this.seeking=null;this.activeMoveIsSpread=null;this.subscription=void 0;this.mute=false;this.messageFadeTime=300;this.messageShownTime=1;this.turnsSinceMoved=0;this.turn=-1;this.atQueueEnd=false;this.started=false;this.ended=false;this.isReplay=false;this.usesUpkeep=false;this.weather='';this.pseudoWeather=[];this.weatherTimeLeft=0;this.weatherMinTimeLeft=0;this.mySide=null;this.nearSide=null;this.farSide=null;this.p1=null;this.p2=null;this.p3=null;this.p4=null;this.pokemonControlled=0;this.sides=null;this.myPokemon=null;this.myAllyPokemon=null;this.lastMove='';this.gen=8;this.dex=Dex;this.teamPreviewCount=0;this.speciesClause=false;this.tier='';this.format=Dex.formats.get('');this.gameType='singles';this.compatMode=true;this.rated=false;this.rules={};this.isBlitz=false;this.reportExactHP=false;this.hpPercentageMod=false;this.endLastTurnPending=false;this.totalTimeLeft=0;this.graceTimeLeft=0;this.kickingInactive=false;this.id='';this.roomid='';this.hardcoreMode=false;this.ignoreNicks=!!Dex.prefs('ignorenicks');this.ignoreOpponent=!!Dex.prefs('ignoreopp');this.dataPreview=!!Dex.prefs('datapreview');this.teamTypePreviewSide=0;this.ignoreSpects=!!Dex.prefs('ignorespects');this.debug=void 0;this.joinButtons=false;this.autoresize=void 0;this.paused=void 0;this.
 
 
 
@@ -3743,8 +3748,14 @@ this.prematureEnd();
 break;
 }
 case'clearpoke':{
+this.teamTypePreviewSide=0;
 this.p1.clearPokemon();
 this.p2.clearPokemon();
+break;
+}
+case'raw':{
+this.rememberTeamPreviewTypes(args[1]);
+this.log(args,undefined,preempt);
 break;
 }
 case'poke':{
@@ -3966,6 +3977,25 @@ this.scene.updateBgm();
 }
 }
 };_proto3.
+
+rememberTeamPreviewTypes=function rememberTeamPreviewTypes(html){var _this2=this;
+if(this.turn>=0||!html.startsWith('<span style="white-space:nowrap">'))return;
+var side=this.sides[this.teamTypePreviewSide];
+if(!(side!=null&&side.pokemon.length))return;
+var entries=Array.from(html.matchAll(/<psicon pokemon="([a-z0-9-]+)"\s*\/>([\s\S]*?)(?=<psicon pokemon=|$)/gi));
+if(entries.length!==side.pokemon.length)return;
+var types=entries.map(function(entry){return Array.from(entry[2].matchAll(/<psicon type="([a-z]+)"\s*\/>/gi)).
+map(function(icon){return _this2.dex.types.get(icon[1]).name;});});
+if(entries.some(function(entry,i){return!types[i].length||types[i].length>3||
+types[i].some(function(type){return!_this2.dex.types.get(type).exists;})||
+_this2.dex.species.get(entry[1]).baseSpecies!==side.pokemon[i].getSpecies().baseSpecies;}))return;
+this.teamTypePreviewSide++;
+side.pokemon.forEach(function(pokemon,i){
+pokemon.moddedType=types[i];
+if(_this2.dataPreview)_this2.scene.updateDataPreview(pokemon);
+});
+this.scene.updateSidebar(side);
+};_proto3.
 setDataPreview=function setDataPreview(enabled){
 this.dataPreview=enabled;
 if(enabled)this.scene.updateDataPreview();
@@ -4047,7 +4077,7 @@ if(this.atQueueEnd)return false;
 if(this.seeking!==null)return true;
 return!(this.paused&&this.turn>=0);
 };_proto3.
-nextStep=function nextStep(){var _this2=this;
+nextStep=function nextStep(){var _this3=this;
 if(!this.shouldStep())return;
 
 var time=Date.now();
@@ -4080,8 +4110,8 @@ this.scene.timeOffset=0;
 if(Date.now()-time>300){
 interruptionCount=this.scene.interruptionCount;
 setTimeout(function(){
-if(interruptionCount===_this2.scene.interruptionCount){
-_this2.nextStep();
+if(interruptionCount===_this3.scene.interruptionCount){
+_this3.nextStep();
 }
 },1);
 return;
@@ -4098,8 +4128,8 @@ if(!animations)return;
 
 interruptionCount=this.scene.interruptionCount;
 animations.done(function(){
-if(interruptionCount===_this2.scene.interruptionCount){
-_this2.nextStep();
+if(interruptionCount===_this3.scene.interruptionCount){
+_this3.nextStep();
 }
 });
 };_proto3.

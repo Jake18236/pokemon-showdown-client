@@ -1,4 +1,4 @@
-"use strict";var _excluded=["top"];function _objectWithoutPropertiesLoose(r,e){if(null==r)return{};var t={};for(var n in r)if({}.hasOwnProperty.call(r,n)){if(-1!==e.indexOf(n))continue;t[n]=r[n];}return t;}function _inheritsLoose(t,o){t.prototype=Object.create(o.prototype),t.prototype.constructor=t,_setPrototypeOf(t,o);}function _setPrototypeOf(t,e){return _setPrototypeOf=Object.setPrototypeOf?Object.setPrototypeOf.bind():function(t,e){return t.__proto__=e,t;},_setPrototypeOf(t,e);}/**
+"use strict";var _excluded=["top"];function _objectWithoutPropertiesLoose(r,e){if(null==r)return{};var t={};for(var n in r)if({}.hasOwnProperty.call(r,n)){if(-1!==e.indexOf(n))continue;t[n]=r[n];}return t;}function _inheritsLoose(t,o){t.prototype=Object.create(o.prototype),t.prototype.constructor=t,_setPrototypeOf(t,o);}function _setPrototypeOf(t,e){return _setPrototypeOf=Object.setPrototypeOf?Object.setPrototypeOf.bind():function(t,e){return t.__proto__=e,t;},_setPrototypeOf(t,e);}function _callSpread(a,e,l){return a.apply(e,l);}/**
  * Pokemon Showdown Battle Animations
  *
  * There are the specific resource files and scripts for misc animations
@@ -136,6 +136,11 @@ dataPreviews=[];this.
 dataPreviewLoading=false;this.
 dataPreviewGeneration=0;this.battle=battle;$frame.addClass('battle');this.$frame=$frame;this.log=new BattleLog($logFrame[0],this);this.log.battleParser.pokemonName=function(pokemonId){if(!pokemonId)return'';if(battle.ignoreNicks||battle.ignoreOpponent){var pokemon=battle.getPokemon(pokemonId);if(pokemon)return pokemon.speciesForme;}if(!pokemonId.startsWith('p'))return'???pokemon:'+pokemonId+'???';if(pokemonId.charAt(3)===':')return BattleTextParser.escapeReplace(pokemonId.slice(4).trim());else if(pokemonId.charAt(2)===':')return BattleTextParser.escapeReplace(pokemonId.slice(3).trim());return'???pokemon:'+pokemonId+'???';};var numericId=0;if(battle.id){numericId=parseInt(battle.id.slice(battle.id.lastIndexOf('-')+1),10);if(this.battle.id.includes('digimon'))this.mod='digimon';}if(!numericId){numericId=Math.floor(Math.random()*1000000);}this.numericId=numericId;this.tooltips=new BattleTooltips(battle);this.tooltips.listen($frame[0]);this.preloadEffects();}var _proto=BattleScene.prototype;_proto.
 
+replaceDataPreviewPokemon=function replaceDataPreviewPokemon(previous,next){
+var entry=this.dataPreviews.find(function(preview){return preview.pokemon===previous;});
+if(entry)entry.pokemon=next;
+};_proto.
+
 updateDataPreview=function updateDataPreview(changedPokemon){var _this=this;
 if(!this.battle.dataPreview)return;
 if(!window.BattleTeambuilderTable){
@@ -151,6 +156,9 @@ if(_this.battle)_this.log.add(['error',TL(["Unable to load data preview."])]);
 return;
 }
 var pokemon=this.battle.sides.flatMap(function(side){return side.active;});
+if(!pokemon.some(Boolean)){
+_callSpread(pokemon.push,pokemon,this.battle.sides.flatMap(function(side){return side.pokemon.filter(function(member){return member.moddedType.length;});}));
+}
 if(changedPokemon&&!pokemon.includes(changedPokemon))pokemon.push(changedPokemon);
 pokemon.forEach(function(member){var _this$log$preemptElem;
 if(!(member!=null&&member.details)||!member.speciesForme)return;
