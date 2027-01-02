@@ -2454,6 +2454,29 @@ return protocol+"//"+(window.Config?Config.routes.client:'play.pokemonshowdown.c
 }();this.
 
 loadedSpriteData={xy:1,bw:0};this.
+teambuilderData=null;this.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 loadedTextData={en:1};this.
 moddedDexes={};this.
 
@@ -3176,7 +3199,7 @@ var id=toID(name);
 if(name!==id.substr(0,1).toUpperCase()+id.substr(1))return false;
 return(_window$BattleTypeCha2=window.BattleTypeChart)==null?void 0:_window$BattleTypeCha2.hasOwnProperty(id);
 }
-};}var _proto=_class.prototype;_proto.mod=function mod(modid){if(modid==='gen9')return this;if(!window.BattleTeambuilderTable)return this;if(modid in this.moddedDexes){return this.moddedDexes[modid];}this.moddedDexes[modid]=new ModdedDex(modid);return this.moddedDexes[modid];};_proto.forGen=function forGen(gen){if(!gen)return this;return this.mod("gen"+gen);};_proto.formatGen=function formatGen(format){return this.formats.get(format).gen;};_proto.forFormat=function forFormat(format){return this.mod(this.formats.get(format).mod);};_proto.getTeambuilderTypes=function getTeambuilderTypes(species,formatid,set){var _this2=this;var format=this.formats.get(formatid);if(!species.exists||format.gen!==9)return species.types;var id=format.id.replace(/^gen9(?:champions)?(?:nationaldex|natdex)?/,'');var dex=this.forFormat(formatid);if(id==='camomons'||this.getTeambuilderMods(formatid).includes('camove')){var _types=[];for(var _i17=0,_slice2=((set==null?void 0:set.moves)||[]).slice(0,2);_i17<_slice2.length;_i17++){var name=_slice2[_i17];var move=dex.moves.get(name);if(move.exists&&!_types.includes(move.type))_types.push(move.type);}return _types;}var types=this.getTeambuilderSpecies(species,formatid,set).types.slice();if(id==='bonustype'&&set!=null&&set.teraType&&set.teraType!=='Stellar'&&!types.includes(set.teraType)){types.push(set.teraType);}if(id==='thecardgame')types=types.map(function(type){return _this2.getCardGameType(type);}).filter(function(type,index,all){return all.indexOf(type)===index;});return types;};_proto.getMixAndMegaForme=function getMixAndMegaForme(dex,item){var _item$itemUser;if(!item.exists||item.zMove||item.zMoveType)return null;var name=Object.values(item.megaStone||{})[0]||(item.id==='redorb'?'Groudon-Primal':item.id==='blueorb'?'Kyogre-Primal':item.onPlate?"Arceus-"+item.onPlate:((_item$itemUser=item.itemUser)==null?void 0:_item$itemUser[0])||'');var forme=dex.species.get(name);if(!forme.exists)return null;var base=dex.species.get(forme.name==='Zygarde-Mega'?'Zygarde-Complete':(Array.isArray(forme.battleOnly)?forme.battleOnly[0]:forme.battleOnly)||forme.baseSpecies);if(!base.exists||!item.megaStone&&forme.name===base.name)return null;return{forme:forme,base:base};};_proto.getMixAndMegaSpecies=function getMixAndMegaSpecies(species,formatid,itemName){var format=this.formats.get(formatid);if(!this.isMixAndMega(formatid)||!itemName||species.isMega||species.isPrimal)return species;var dex=this.forFormat(formatid);var donor=this.getMixAndMegaForme(dex,dex.items.get(itemName));if(!donor||donor.forme.name===species.name)return species;var mega=donor.forme,base=donor.base;if(format.isNatDex&&species.baseSpecies===mega.baseSpecies){return Object.assign({},species,{baseStats:mega.baseStats,types:mega.types,abilities:mega.abilities,bst:mega.bst});}var changedType;var primary=false;if(['Arceus','Silvally'].includes(base.name)){changedType=mega.types[0];primary=true;}else if(mega.types.length>base.types.length)changedType=mega.types[1];else if(mega.types.length<base.types.length)changedType=base.types[0];else if(mega.types[1]!==base.types[1])changedType=mega.types[1];else if(mega.types[0]!==base.types[0]){changedType=mega.types[0];primary=true;}var types=!changedType?species.types:primary?[changedType,species.types[1]]:[species.types[0],changedType];var baseStats=Object.assign({},species.baseStats);for(var _i19=0,_this$statNames2=this.statNames;_i19<_this$statNames2.length;_i19++){var stat=_this$statNames2[_i19];baseStats[stat]=Math.max(1,Math.min(255,species.baseStats[stat]+mega.baseStats[stat]-base.baseStats[stat]));}return Object.assign({},species,{baseStats:baseStats,bst:Object.values(baseStats).reduce(function(sum,n){return sum+n;},0),types:types.filter(function(type,i){return!!type&&types.indexOf(type)===i;}),abilities:{0:mega.abilities['0']}});};_proto.getTeambuilderMods=function getTeambuilderMods(formatid){var _this$getTeambuilderF;var known=(_this$getTeambuilderF=this.getTeambuilderFormatData(formatid))==null?void 0:_this$getTeambuilderF.mods;if(known)return known;return['tiershift','mixandmega','badnboosted','godlygift','crossevolution','scalemons','franticfusions','inheritance','reevolution','flipped','350cup','natureswap','noholdsbarred','revelationmons','categoryswap','camomons','bonustype','thecardgame','typesplit','fortemons','sketchmons','typemons','stabmons','convergence','alphabetcup','camove','almostanyability'].filter(function(mod){return toID(formatid).includes(mod);});};_proto.getNatureSwapStats=function getNatureSwapStats(stats,nature){var result=Object.assign({},stats);if(nature.plus&&nature.minus){var _ref4=[result[nature.minus],result[nature.plus]];result[nature.plus]=_ref4[0];result[nature.minus]=_ref4[1];}return result;};_proto.getTeambuilderNatureMultiplier=function getTeambuilderNatureMultiplier(value,formatid){return value===0.9&&this.getTeambuilderMods(formatid).includes('natureswap')?1:value;};_proto.getTeambuilderFormatKey=function getTeambuilderFormatKey(formatid){var _tables$omFormats,_tables$bannedMoves,_tables$omFormats2,_tables$bannedMoves2;var id=toID(formatid);var tables=window.BattleTeambuilderTable;if(tables!=null&&(_tables$omFormats=tables.omFormats)!=null&&_tables$omFormats[id]||tables!=null&&(_tables$bannedMoves=tables.bannedMoves)!=null&&_tables$bannedMoves[id])return id;var alias=id.replace(/nationaldex/,'natdex').replace(/(natdexcamove)$/,'$1chaos');return tables!=null&&(_tables$omFormats2=tables.omFormats)!=null&&_tables$omFormats2[alias]||tables!=null&&(_tables$bannedMoves2=tables.bannedMoves)!=null&&_tables$bannedMoves2[alias]?alias:id;};_proto.getTeambuilderFormatData=function getTeambuilderFormatData(formatid){var _window$BattleTeambui;return(_window$BattleTeambui=window.BattleTeambuilderTable)==null||(_window$BattleTeambui=_window$BattleTeambui.omFormats)==null?void 0:_window$BattleTeambui[this.getTeambuilderFormatKey(formatid)];};_proto.getTeambuilderBannedMoves=function getTeambuilderBannedMoves(formatid){var _window$BattleTeambui2;return((_window$BattleTeambui2=window.BattleTeambuilderTable)==null||(_window$BattleTeambui2=_window$BattleTeambui2.bannedMoves)==null?void 0:_window$BattleTeambui2[this.getTeambuilderFormatKey(formatid)])||[];};_proto.isNicknameFormat=function isNicknameFormat(formatid){return this.getTeambuilderMods(formatid).some(function(mod){return['crossevolution','franticfusions','inheritance'].includes(mod);});};_proto.isNicknameDonor=function isNicknameDonor(donor,formatid){var _this$getTeambuilderF2;if(this.isCrossEvolution(formatid))return this.isCrossEvolutionDonor(donor,formatid);if(!donor.exists||donor.battleOnly||donor.gen>this.formats.get(formatid).gen)return false;if((_this$getTeambuilderF2=this.getTeambuilderFormatData(formatid))!=null&&_this$getTeambuilderF2.bannedSpecies.includes(donor.id))return false;return!donor.isNonstandard||donor.isNonstandard==='Past'&&this.formats.get(formatid).isNatDex;};_proto.getTeambuilderDonor=function getTeambuilderDonor(species,formatid,name){var _this$resolveCrossEvo;if(this.isCrossEvolution(formatid))return((_this$resolveCrossEvo=this.resolveCrossEvolution(species,formatid,name))==null?void 0:_this$resolveCrossEvo.donor)||null;if(!this.isNicknameFormat(formatid)||!name||species.battleOnly)return null;var donor=this.forFormat(formatid).species.get(name);if(donor.id===species.id||!this.isNicknameDonor(donor,formatid))return null;return donor;};_proto.getConvergenceDonors=function getConvergenceDonors(species,formatid){var _this$getTeambuilderF3;var dex=this.forFormat(formatid);if(species.isMega||species.isPrimal)species=dex.species.get(species.baseSpecies);var key=species.types.slice().sort().join('/');var ids=((_this$getTeambuilderF3=this.getTeambuilderFormatData(formatid))==null||(_this$getTeambuilderF3=_this$getTeambuilderF3.convergence)==null?void 0:_this$getTeambuilderF3[key])||[];return ids.map(function(id){return dex.species.get(id);});};_proto.getCardGameType=function getCardGameType(type){return{Bug:'Grass',Ice:'Water',Ghost:'Psychic',Fairy:'Psychic',Poison:'Dark',Rock:'Fighting',Ground:'Fighting',Flying:'Normal'}[type]||type;};_proto.isTeambuilderMoveAvailable=function isTeambuilderMoveAvailable(move,formatid){var _data$unbannedMoves,_data$unbannedTags;var format=this.formats.get(formatid);if(!move.exists||move.gen>format.gen||move.isZ||move.isMax)return false;if(!move.isNonstandard)return true;var data=this.getTeambuilderFormatData(formatid);if(data!=null&&(_data$unbannedMoves=data.unbannedMoves)!=null&&_data$unbannedMoves.includes(move.id)||data!=null&&(_data$unbannedTags=data.unbannedTags)!=null&&_data$unbannedTags.includes(toID(move.isNonstandard)))return true;if(move.isNonstandard==='Past')return format.isNatDex;if(move.isNonstandard==='Unobtainable'){return!!(data!=null&&data.omUnobtainableMoves)||(data==null?void 0:data.banNonexistent)===false||!data&&format.isNatDex;}return move.isNonstandard==='LGPE'&&format.isLetsGo;};_proto.getTeambuilderMove=function getTeambuilderMove(move,formatid,set){var slot=arguments.length>3&&arguments[3]!==undefined?arguments[3]:-1;var mods=this.getTeambuilderMods(formatid);var type=move.type;var category=move.category;if(mods.includes('revelationmons')&&set!=null&&set.species&&slot>=0&&!['judgment','multiattack','naturalgift','revelationdance','technoblast','terrainpulse','weatherball'].includes(move.id)){type=this.getTeambuilderTypes(this.forFormat(formatid).species.get(set.species),formatid,set)[slot]||type;}if(mods.includes('categoryswap')&&category!=='Status'&&!['lightthatburnsthesky','photongeyser','shellsidearm'].includes(move.id)){category=category==='Physical'?'Special':'Physical';}if(mods.includes('thecardgame'))type=this.getCardGameType(type);if(mods.includes('typesplit')&&category!=='Status'){category=['Fire','Water','Grass','Electric','Ice','Psychic','Dragon','Dark','Fairy'].includes(type)?'Special':'Physical';}return type===move.type&&category===move.category?move:Object.assign({},move,{type:type,category:category});};_proto.getTeambuilderTypeMatchup=function getTeambuilderTypeMatchup(attack,defense,formatid){var _this$getTeambuilderF4,_ref5;var chart=(_this$getTeambuilderF4=this.getTeambuilderFormatData(formatid))==null?void 0:_this$getTeambuilderF4.typeChart;return(_ref5=(chart==null?void 0:chart[defense])||this.forFormat(formatid).types.get(defense).damageTaken)==null?void 0:_ref5[attack];};_proto.isGodlyGiftSpecies=function isGodlyGiftSpecies(species,formatid){if(!this.getTeambuilderMods(formatid).includes('godlygift')||!species.exists)return false;var format=this.formats.get(formatid);var data=this.getTeambuilderFormatData(formatid);if(data!=null&&data.bannedSpecies.includes(species.id))return false;if(!data&&(species.gen>format.gen||species.isNonstandard&&!format.isNatDex))return false;if(format.isChampions)return species.isMega||species.id==='palafinhero';return!!(data!=null&&data.restrictedSpecies.includes(species.id))||!data&&['Uber','AG'].includes(species.tier);};_proto.getGodlyGiftDonor=function getGodlyGiftDonor(set,formatid){var _dex$items$get$megaSt;var dex=this.forFormat(formatid);var data=this.getTeambuilderFormatData(formatid);var species=dex.species.get(set.species);if(!species.exists)return null;if(typeof species.battleOnly==='string')species=dex.species.get(species.battleOnly);var mega=(_dex$items$get$megaSt=dex.items.get(set.item||'').megaStone)==null?void 0:_dex$items$get$megaSt[species.name];var changed=mega?dex.species.get(mega):species;var champions=this.formats.get(formatid).isChampions;if(champions&&species.baseSpecies==='Palafin'&&toID(set.ability)==='zerotohero'){return dex.species.get('Palafin-Hero');}if(champions)return mega?changed:null;var restricted=(data==null?void 0:data.restrictedSpecies.includes(changed.id))||!data&&['Uber','AG'].includes(changed.tier);if(restricted||champions&&mega||data!=null&&data.restrictedAbilities.includes(toID(set.ability))){return champions?changed:species;}return null;};_proto.isCrossEvolution=function isCrossEvolution(formatid){return /^gen9(?:champions)?(?:nationaldex|natdex)?crossevolution$/.test(this.formats.get(formatid).id);};_proto.isCrossEvolutionDonor=function isCrossEvolutionDonor(donor,formatid){var _window$BattleTeambui3;var format=this.formats.get(formatid);if(!this.isCrossEvolution(formatid)||!donor.exists||!donor.prevo||donor.battleOnly||donor.gen>9){return false;}if(donor.isNonstandard==='Future'||donor.isNonstandard==='CAP'||donor.isNonstandard==='Past'&&!format.isNatDex||donor.isNonstandard==='Unobtainable'&&donor.tier==='Unreleased')return false;return!((_window$BattleTeambui3=window.BattleTeambuilderTable)!=null&&(_window$BattleTeambui3=_window$BattleTeambui3.crossEvolutionBans)!=null&&(_window$BattleTeambui3=_window$BattleTeambui3[format.id])!=null&&_window$BattleTeambui3.donors.includes(donor.id));};_proto.resolveCrossEvolution=function resolveCrossEvolution(species,formatid,donorName){var _window$BattleTeambui4;if(!this.isCrossEvolution(formatid)||!species.exists||!species.nfe||species.battleOnly||!donorName){return null;}var dex=this.forFormat(formatid);var donor=dex.species.get(donorName);if(species.id===donor.id||!this.isCrossEvolutionDonor(donor,formatid))return null;var prevo=dex.species.get(donor.prevo);if(!prevo.exists||!!prevo.prevo!==!!species.prevo)return null;var bans=(_window$BattleTeambui4=window.BattleTeambuilderTable)==null||(_window$BattleTeambui4=_window$BattleTeambui4.crossEvolutionBans)==null?void 0:_window$BattleTeambui4[this.formats.get(formatid).id];if(bans!=null&&bans.bases.includes(species.id))return null;return{donor:donor,prevo:prevo};};_proto.getCrossEvolutionSpecies=function getCrossEvolutionSpecies(species,formatid,donorName){var pair=this.resolveCrossEvolution(species,formatid,donorName);if(!pair)return species;var donor=pair.donor,prevo=pair.prevo;var baseStats=Object.assign({},species.baseStats);for(var _i21=0,_this$statNames4=this.statNames;_i21<_this$statNames4.length;_i21++){var stat=_this$statNames4[_i21];baseStats[stat]=Math.max(1,Math.min(255,species.baseStats[stat]+donor.baseStats[stat]-prevo.baseStats[stat]));}var types=species.types.slice();if(donor.types[0]!==prevo.types[0])types[0]=donor.types[0];if(donor.types[1]!==prevo.types[1])types[1]=donor.types[1]||donor.types[0];return Object.assign({},species,{baseStats:baseStats,types:types.filter(function(type,i){return!!type&&types.indexOf(type)===i;}),abilities:donor.abilities,bst:Object.values(baseStats).reduce(function(total,stat){return total+stat;},0),nfe:false,evos:[]});};_proto.getTeambuilderSpecies=function getTeambuilderSpecies(species,formatid,set){if(this.isCrossEvolution(formatid))return this.getCrossEvolutionSpecies(species,formatid,set==null?void 0:set.name);var mods=this.getTeambuilderMods(formatid);var donor=this.getTeambuilderDonor(species,formatid,set==null?void 0:set.name);if(donor&&mods.includes('inheritance'))return Object.assign({},species,{abilities:donor.abilities});if(donor&&mods.includes('franticfusions')){var baseStats=Object.assign({},species.baseStats);for(var _i23=0,_this$statNames6=this.statNames;_i23<_this$statNames6.length;_i23++){var stat=_this$statNames6[_i23];if(stat!=='hp')baseStats[stat]=Math.min(255,baseStats[stat]+Math.floor(donor.baseStats[stat]/4));}return Object.assign({},species,{baseStats:baseStats,bst:Object.values(baseStats).reduce(function(a,b){return a+b;},0)});}return this.getMixAndMegaSpecies(species,formatid,set==null?void 0:set.item);};_proto.isMixAndMega=function isMixAndMega(formatid){var format=this.formats.get(formatid);return format.gen===9&&/^gen9(?:champions)?(?:nationaldex|natdex)?mixandmega$/.test(format.id);};_proto.getTeambuilderStats=function getTeambuilderStats(species,formatid,set,team){var _team$indexOf,_this3=this;var slot=arguments.length>4&&arguments[4]!==undefined?arguments[4]:(_team$indexOf=team==null?void 0:team.indexOf(set))!=null?_team$indexOf:-1;var format=this.formats.get(formatid);if(!species.exists||format.gen!==9)return species.baseStats;var id=format.id.replace(/^gen9(?:champions)?(?:nationaldex|natdex)?/,'');if(['mixandmega','crossevolution','franticfusions'].includes(id)){return this.getTeambuilderSpecies(species,formatid,set).baseStats;}if(id==='godlygift'&&team!=null&&team.length&&slot>=0&&slot<6){var _Object$assign;team=team.map(function(member,index){return index===slot?Object.assign({},member,set,{species:species.name}):member;});var god=team.find(function(member){return _this3.getGodlyGiftDonor(member,formatid);})||team[0];if(format.isChampions&&slot===team.indexOf(god))return species.baseStats;var donor=this.getGodlyGiftDonor(god,formatid)||this.forFormat(formatid).species.get(god.species);var stat=this.statNames[slot];return Object.assign({},species.baseStats,(_Object$assign={},_Object$assign[stat]=donor.baseStats[stat],_Object$assign));}if(!['badnboosted','350cup','flipped','scalemons','tiershift','reevolution','natureswap'].includes(id)){return species.baseStats;}var stats=Object.assign({},species.baseStats);var clamp=function(value){return Math.max(1,Math.min(255,Math.floor(value)));};switch(id){case'natureswap':return this.getNatureSwapStats(stats,BattleNatures[(set==null?void 0:set.nature)||'Serious']||{});case'badnboosted':for(var _i25=0,_this$statNames8=this.statNames;_i25<_this$statNames8.length;_i25++){var _stat=_this$statNames8[_i25];if(stats[_stat]<=70)stats[_stat]=clamp(stats[_stat]*2);}break;case'350cup':if(species.bst<=350){for(var _i27=0,_this$statNames0=this.statNames;_i27<_this$statNames0.length;_i27++){var _stat2=_this$statNames0[_i27];stats[_stat2]=clamp(stats[_stat2]*2);}}break;case'flipped':return{hp:stats.spe,atk:stats.spd,def:stats.spa,spa:stats.def,spd:stats.atk,spe:stats.hp};case'scalemons':{var total=species.bst-stats.hp;for(var _i29=0,_this$statNames10=this.statNames;_i29<_this$statNames10.length;_i29++){var _stat3=_this$statNames10[_i29];if(_stat3!=='hp')stats[_stat3]=clamp(stats[_stat3]*(600-stats.hp)/total);}break;}case'tiershift':{var _window$BattleTeambui5;var boosts={UU:15,RUBL:15,RU:20,NUBL:20,NU:25,PUBL:25,PU:30,ZUBL:30,ZU:30,NFE:30,LC:30};var tiers=format.isNatDex?(_window$BattleTeambui5=window.BattleTeambuilderTable)==null||(_window$BattleTeambui5=_window$BattleTeambui5[format.isChampions?'natdexchampions':'gen9natdex'])==null?void 0:_window$BattleTeambui5.overrideTier:null;var tier=toID((tiers==null?void 0:tiers[species.id])||(tiers==null?void 0:tiers[toID(species.baseSpecies)])||species.tier).toUpperCase();var boost=boosts[tier]||0;if(!boost)break;if(boost&&set&&!format.isNatDex){if(toID(set.item)==='lightclay')boost=Math.min(boost,15);if(toID(set.item)==='quickclaw'||toID(set.ability)==='drought')boost=Math.min(boost,20);if(toID(set.item)==='damprock')boost=Math.min(boost,25);}for(var _i31=0,_this$statNames12=this.statNames;_i31<_this$statNames12.length;_i31++){var _stat4=_this$statNames12[_i31];if(_stat4!=='hp')stats[_stat4]=clamp(stats[_stat4]+boost);}break;}case'reevolution':{var dex=this.forFormat(formatid);var base=dex.species.get((Array.isArray(species.battleOnly)?species.battleOnly[0]:species.battleOnly)||species.changesFrom||species.name);var prevo=dex.species.get(species.prevo||base.prevo);if(!prevo.exists)break;for(var _i33=0,_this$statNames14=this.statNames;_i33<_this$statNames14.length;_i33++){var _stat5=_this$statNames14[_i33];stats[_stat5]=species.prevo?clamp(2*stats[_stat5]-prevo.baseStats[_stat5]):clamp(clamp(2*base.baseStats[_stat5]-prevo.baseStats[_stat5])+stats[_stat5]-base.baseStats[_stat5]);}break;}}return stats;};_proto.resolveAvatar=function resolveAvatar(avatar){if(window.BattleAvatarNumbers&&avatar in BattleAvatarNumbers){avatar=BattleAvatarNumbers[avatar];}if(avatar.startsWith('#')){return Dex.resourcePrefix+'sprites/trainers-custom/'+toID(avatar.substr(1))+'.png';}if(avatar.includes('.')){var _window$Config;if(!((_window$Config=window.Config)!=null&&_window$Config.server)){return Dex.resourcePrefix+'sprites/trainers/unknown.png';}var protocol=Config.server.port===443?'https':'http';var server=protocol+"://"+Config.server.host+":"+Config.server.port;return server+"/avatars/"+encodeURIComponent(avatar).replace(/%3F/g,'?');}return Dex.resourcePrefix+'sprites/trainers/'+Dex.sanitizeName(avatar||'unknown')+'.png';};_proto.sanitizeName=function sanitizeName(name){if(!name)return'';return(''+name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').slice(0,50);};_proto.prefs=function prefs(prop){var _window$Storage,_window$PS;return(_window$Storage=window.Storage)!=null&&_window$Storage.prefs?window.Storage.prefs(prop):(_window$PS=window.PS)==null||(_window$PS=_window$PS.prefs)==null?void 0:_window$PS[prop];};_proto.getShortName=function getShortName(name){var shortName=name.replace(/[^A-Za-z0-9]+$/,'');if(shortName.includes('(')){shortName+=name.slice(shortName.length).replace(/[^()]+/g,'').replace(/\(\)/g,'');}return shortName;};_proto.getEffect=function getEffect(name){name=(name||'').trim();if(name.substr(0,5)==='item:'){return Dex.items.get(name.substr(5).trim());}else if(name.substr(0,8)==='ability:'){return Dex.abilities.get(name.substr(8).trim());}else if(name.substr(0,5)==='move:'){return Dex.moves.get(name.substr(5).trim());}var id=toID(name);return new PureEffect(id,name);};_proto.getChampionsStat=function getChampionsStat(stat,baseStat,points){var level=arguments.length>3&&arguments[3]!==undefined?arguments[3]:50;if(stat==='hp'&&baseStat===1)return 1;if(level!==50){var value=Math.floor((2*baseStat+31+Math.max(2*points-1,0))*level/100);return value+(stat==='hp'?level+10:5);}return baseStat+points+(stat==='hp'?75:20);};_proto.getGen3Category=function getGen3Category(type){return['Fire','Water','Grass','Electric','Ice','Psychic','Dark','Dragon'].includes(type)?'Special':'Physical';};_proto.
+};}var _proto=_class.prototype;_proto.loadTeambuilderData=function loadTeambuilderData(){var _this2=this;if(window.BattleTeambuilderTable)return Promise.resolve();if(this.teambuilderData)return this.teambuilderData;this.teambuilderData=new Promise(function(resolve,reject){var script=document.createElement('script');script.src=(Config.testclient?'':_this2.resourcePrefix)+"data/teambuilder-tables.js";script.onload=function(){if(window.BattleTeambuilderTable){resolve();}else{_this2.teambuilderData=null;reject(new Error('Unable to load teambuilder data'));}};script.onerror=function(){_this2.teambuilderData=null;reject(new Error('Unable to load teambuilder data'));};document.head.appendChild(script);});return this.teambuilderData;};_proto.mod=function mod(modid){if(modid==='gen9')return this;if(!window.BattleTeambuilderTable)return this;if(modid in this.moddedDexes){return this.moddedDexes[modid];}this.moddedDexes[modid]=new ModdedDex(modid);return this.moddedDexes[modid];};_proto.forGen=function forGen(gen){if(!gen)return this;return this.mod("gen"+gen);};_proto.formatGen=function formatGen(format){return this.formats.get(format).gen;};_proto.forFormat=function forFormat(format){return this.mod(this.formats.get(format).mod);};_proto.getTeambuilderTypes=function getTeambuilderTypes(species,formatid,set){var _this3=this;var format=this.formats.get(formatid);if(!species.exists||format.gen!==9)return species.types;var id=format.id.replace(/^gen9(?:champions)?(?:nationaldex|natdex)?/,'');var dex=this.forFormat(formatid);if(id==='camomons'||this.getTeambuilderMods(formatid).includes('camove')){var _types=[];for(var _i17=0,_slice2=((set==null?void 0:set.moves)||[]).slice(0,2);_i17<_slice2.length;_i17++){var name=_slice2[_i17];var move=dex.moves.get(name);if(move.exists&&!_types.includes(move.type))_types.push(move.type);}return _types;}var types=this.getTeambuilderSpecies(species,formatid,set).types.slice();if(id==='bonustype'&&set!=null&&set.teraType&&set.teraType!=='Stellar'&&!types.includes(set.teraType)){types.push(set.teraType);}if(id==='thecardgame')types=types.map(function(type){return _this3.getCardGameType(type);}).filter(function(type,index,all){return all.indexOf(type)===index;});return types;};_proto.getMixAndMegaForme=function getMixAndMegaForme(dex,item){var _item$itemUser;if(!item.exists||item.zMove||item.zMoveType)return null;var name=Object.values(item.megaStone||{})[0]||(item.id==='redorb'?'Groudon-Primal':item.id==='blueorb'?'Kyogre-Primal':item.onPlate?"Arceus-"+item.onPlate:((_item$itemUser=item.itemUser)==null?void 0:_item$itemUser[0])||'');var forme=dex.species.get(name);if(!forme.exists)return null;var base=dex.species.get(forme.name==='Zygarde-Mega'?'Zygarde-Complete':(Array.isArray(forme.battleOnly)?forme.battleOnly[0]:forme.battleOnly)||forme.baseSpecies);if(!base.exists||!item.megaStone&&forme.name===base.name)return null;return{forme:forme,base:base};};_proto.getMixAndMegaSpecies=function getMixAndMegaSpecies(species,formatid,itemName){var format=this.formats.get(formatid);if(!this.isMixAndMega(formatid)||!itemName||species.isMega||species.isPrimal)return species;var dex=this.forFormat(formatid);var donor=this.getMixAndMegaForme(dex,dex.items.get(itemName));if(!donor||donor.forme.name===species.name)return species;var mega=donor.forme,base=donor.base;if(format.isNatDex&&species.baseSpecies===mega.baseSpecies){return Object.assign({},species,{baseStats:mega.baseStats,types:mega.types,abilities:mega.abilities,bst:mega.bst});}var changedType;var primary=false;if(['Arceus','Silvally'].includes(base.name)){changedType=mega.types[0];primary=true;}else if(mega.types.length>base.types.length)changedType=mega.types[1];else if(mega.types.length<base.types.length)changedType=base.types[0];else if(mega.types[1]!==base.types[1])changedType=mega.types[1];else if(mega.types[0]!==base.types[0]){changedType=mega.types[0];primary=true;}var types=!changedType?species.types:primary?[changedType,species.types[1]]:[species.types[0],changedType];var baseStats=Object.assign({},species.baseStats);for(var _i19=0,_this$statNames2=this.statNames;_i19<_this$statNames2.length;_i19++){var stat=_this$statNames2[_i19];baseStats[stat]=Math.max(1,Math.min(255,species.baseStats[stat]+mega.baseStats[stat]-base.baseStats[stat]));}return Object.assign({},species,{baseStats:baseStats,bst:Object.values(baseStats).reduce(function(sum,n){return sum+n;},0),types:types.filter(function(type,i){return!!type&&types.indexOf(type)===i;}),abilities:{0:mega.abilities['0']}});};_proto.getTeambuilderMods=function getTeambuilderMods(formatid){var _this$getTeambuilderF;var known=(_this$getTeambuilderF=this.getTeambuilderFormatData(formatid))==null?void 0:_this$getTeambuilderF.mods;if(known)return known;return['tiershift','mixandmega','badnboosted','godlygift','crossevolution','scalemons','franticfusions','inheritance','reevolution','flipped','350cup','natureswap','noholdsbarred','revelationmons','categoryswap','camomons','bonustype','thecardgame','typesplit','fortemons','sketchmons','typemons','stabmons','convergence','alphabetcup','camove','almostanyability'].filter(function(mod){return toID(formatid).includes(mod);});};_proto.getNatureSwapStats=function getNatureSwapStats(stats,nature){var result=Object.assign({},stats);if(nature.plus&&nature.minus){var _ref4=[result[nature.minus],result[nature.plus]];result[nature.plus]=_ref4[0];result[nature.minus]=_ref4[1];}return result;};_proto.getTeambuilderNatureMultiplier=function getTeambuilderNatureMultiplier(value,formatid){return value===0.9&&this.getTeambuilderMods(formatid).includes('natureswap')?1:value;};_proto.getTeambuilderFormatKey=function getTeambuilderFormatKey(formatid){var _tables$omFormats,_tables$bannedMoves,_tables$omFormats2,_tables$bannedMoves2;var id=toID(formatid);var tables=window.BattleTeambuilderTable;if(tables!=null&&(_tables$omFormats=tables.omFormats)!=null&&_tables$omFormats[id]||tables!=null&&(_tables$bannedMoves=tables.bannedMoves)!=null&&_tables$bannedMoves[id])return id;var alias=id.replace(/nationaldex/,'natdex').replace(/(natdexcamove)$/,'$1chaos');return tables!=null&&(_tables$omFormats2=tables.omFormats)!=null&&_tables$omFormats2[alias]||tables!=null&&(_tables$bannedMoves2=tables.bannedMoves)!=null&&_tables$bannedMoves2[alias]?alias:id;};_proto.getTeambuilderFormatData=function getTeambuilderFormatData(formatid){var _window$BattleTeambui;return(_window$BattleTeambui=window.BattleTeambuilderTable)==null||(_window$BattleTeambui=_window$BattleTeambui.omFormats)==null?void 0:_window$BattleTeambui[this.getTeambuilderFormatKey(formatid)];};_proto.getTeambuilderBannedMoves=function getTeambuilderBannedMoves(formatid){var _window$BattleTeambui2;return((_window$BattleTeambui2=window.BattleTeambuilderTable)==null||(_window$BattleTeambui2=_window$BattleTeambui2.bannedMoves)==null?void 0:_window$BattleTeambui2[this.getTeambuilderFormatKey(formatid)])||[];};_proto.isNicknameFormat=function isNicknameFormat(formatid){return this.getTeambuilderMods(formatid).some(function(mod){return['crossevolution','franticfusions','inheritance'].includes(mod);});};_proto.isNicknameDonor=function isNicknameDonor(donor,formatid){var _this$getTeambuilderF2;if(this.isCrossEvolution(formatid))return this.isCrossEvolutionDonor(donor,formatid);if(!donor.exists||donor.battleOnly||donor.gen>this.formats.get(formatid).gen)return false;if((_this$getTeambuilderF2=this.getTeambuilderFormatData(formatid))!=null&&_this$getTeambuilderF2.bannedSpecies.includes(donor.id))return false;return!donor.isNonstandard||donor.isNonstandard==='Past'&&this.formats.get(formatid).isNatDex;};_proto.getTeambuilderDonor=function getTeambuilderDonor(species,formatid,name){var _this$resolveCrossEvo;if(this.isCrossEvolution(formatid))return((_this$resolveCrossEvo=this.resolveCrossEvolution(species,formatid,name))==null?void 0:_this$resolveCrossEvo.donor)||null;if(!this.isNicknameFormat(formatid)||!name||species.battleOnly)return null;var donor=this.forFormat(formatid).species.get(name);if(donor.id===species.id||!this.isNicknameDonor(donor,formatid))return null;return donor;};_proto.getConvergenceDonors=function getConvergenceDonors(species,formatid){var _this$getTeambuilderF3;var dex=this.forFormat(formatid);if(species.isMega||species.isPrimal)species=dex.species.get(species.baseSpecies);var key=species.types.slice().sort().join('/');var ids=((_this$getTeambuilderF3=this.getTeambuilderFormatData(formatid))==null||(_this$getTeambuilderF3=_this$getTeambuilderF3.convergence)==null?void 0:_this$getTeambuilderF3[key])||[];return ids.map(function(id){return dex.species.get(id);});};_proto.getCardGameType=function getCardGameType(type){return{Bug:'Grass',Ice:'Water',Ghost:'Psychic',Fairy:'Psychic',Poison:'Dark',Rock:'Fighting',Ground:'Fighting',Flying:'Normal'}[type]||type;};_proto.isTeambuilderMoveAvailable=function isTeambuilderMoveAvailable(move,formatid){var _data$unbannedMoves,_data$unbannedTags;var format=this.formats.get(formatid);if(!move.exists||move.gen>format.gen||move.isZ||move.isMax)return false;if(!move.isNonstandard)return true;var data=this.getTeambuilderFormatData(formatid);if(data!=null&&(_data$unbannedMoves=data.unbannedMoves)!=null&&_data$unbannedMoves.includes(move.id)||data!=null&&(_data$unbannedTags=data.unbannedTags)!=null&&_data$unbannedTags.includes(toID(move.isNonstandard)))return true;if(move.isNonstandard==='Past')return format.isNatDex;if(move.isNonstandard==='Unobtainable'){return!!(data!=null&&data.omUnobtainableMoves)||(data==null?void 0:data.banNonexistent)===false||!data&&format.isNatDex;}return move.isNonstandard==='LGPE'&&format.isLetsGo;};_proto.getTeambuilderMove=function getTeambuilderMove(move,formatid,set){var slot=arguments.length>3&&arguments[3]!==undefined?arguments[3]:-1;var mods=this.getTeambuilderMods(formatid);var type=move.type;var category=move.category;if(mods.includes('revelationmons')&&set!=null&&set.species&&slot>=0&&!['judgment','multiattack','naturalgift','revelationdance','technoblast','terrainpulse','weatherball'].includes(move.id)){type=this.getTeambuilderTypes(this.forFormat(formatid).species.get(set.species),formatid,set)[slot]||type;}if(mods.includes('categoryswap')&&category!=='Status'&&!['lightthatburnsthesky','photongeyser','shellsidearm'].includes(move.id)){category=category==='Physical'?'Special':'Physical';}if(mods.includes('thecardgame'))type=this.getCardGameType(type);if(mods.includes('typesplit')&&category!=='Status'){category=['Fire','Water','Grass','Electric','Ice','Psychic','Dragon','Dark','Fairy'].includes(type)?'Special':'Physical';}return type===move.type&&category===move.category?move:Object.assign({},move,{type:type,category:category});};_proto.getTeambuilderTypeMatchup=function getTeambuilderTypeMatchup(attack,defense,formatid){var _this$getTeambuilderF4,_ref5;var chart=(_this$getTeambuilderF4=this.getTeambuilderFormatData(formatid))==null?void 0:_this$getTeambuilderF4.typeChart;return(_ref5=(chart==null?void 0:chart[defense])||this.forFormat(formatid).types.get(defense).damageTaken)==null?void 0:_ref5[attack];};_proto.isGodlyGiftSpecies=function isGodlyGiftSpecies(species,formatid){if(!this.getTeambuilderMods(formatid).includes('godlygift')||!species.exists)return false;var format=this.formats.get(formatid);var data=this.getTeambuilderFormatData(formatid);if(data!=null&&data.bannedSpecies.includes(species.id))return false;if(!data&&(species.gen>format.gen||species.isNonstandard&&!format.isNatDex))return false;if(format.isChampions)return species.isMega||species.id==='palafinhero';return!!(data!=null&&data.restrictedSpecies.includes(species.id))||!data&&['Uber','AG'].includes(species.tier);};_proto.getGodlyGiftDonor=function getGodlyGiftDonor(set,formatid){var _dex$items$get$megaSt;var dex=this.forFormat(formatid);var data=this.getTeambuilderFormatData(formatid);var species=dex.species.get(set.species);if(!species.exists)return null;if(typeof species.battleOnly==='string')species=dex.species.get(species.battleOnly);var mega=(_dex$items$get$megaSt=dex.items.get(set.item||'').megaStone)==null?void 0:_dex$items$get$megaSt[species.name];var changed=mega?dex.species.get(mega):species;var champions=this.formats.get(formatid).isChampions;if(champions&&species.baseSpecies==='Palafin'&&toID(set.ability)==='zerotohero'){return dex.species.get('Palafin-Hero');}if(champions)return mega?changed:null;var restricted=(data==null?void 0:data.restrictedSpecies.includes(changed.id))||!data&&['Uber','AG'].includes(changed.tier);if(restricted||champions&&mega||data!=null&&data.restrictedAbilities.includes(toID(set.ability))){return champions?changed:species;}return null;};_proto.isCrossEvolution=function isCrossEvolution(formatid){return /^gen9(?:champions)?(?:nationaldex|natdex)?crossevolution$/.test(this.formats.get(formatid).id);};_proto.isCrossEvolutionDonor=function isCrossEvolutionDonor(donor,formatid){var _window$BattleTeambui3;var format=this.formats.get(formatid);if(!this.isCrossEvolution(formatid)||!donor.exists||!donor.prevo||donor.battleOnly||donor.gen>9){return false;}if(donor.isNonstandard==='Future'||donor.isNonstandard==='CAP'||donor.isNonstandard==='Past'&&!format.isNatDex||donor.isNonstandard==='Unobtainable'&&donor.tier==='Unreleased')return false;return!((_window$BattleTeambui3=window.BattleTeambuilderTable)!=null&&(_window$BattleTeambui3=_window$BattleTeambui3.crossEvolutionBans)!=null&&(_window$BattleTeambui3=_window$BattleTeambui3[format.id])!=null&&_window$BattleTeambui3.donors.includes(donor.id));};_proto.resolveCrossEvolution=function resolveCrossEvolution(species,formatid,donorName){var _window$BattleTeambui4;if(!this.isCrossEvolution(formatid)||!species.exists||!species.nfe||species.battleOnly||!donorName){return null;}var dex=this.forFormat(formatid);var donor=dex.species.get(donorName);if(species.id===donor.id||!this.isCrossEvolutionDonor(donor,formatid))return null;var prevo=dex.species.get(donor.prevo);if(!prevo.exists||!!prevo.prevo!==!!species.prevo)return null;var bans=(_window$BattleTeambui4=window.BattleTeambuilderTable)==null||(_window$BattleTeambui4=_window$BattleTeambui4.crossEvolutionBans)==null?void 0:_window$BattleTeambui4[this.formats.get(formatid).id];if(bans!=null&&bans.bases.includes(species.id))return null;return{donor:donor,prevo:prevo};};_proto.getCrossEvolutionSpecies=function getCrossEvolutionSpecies(species,formatid,donorName){var pair=this.resolveCrossEvolution(species,formatid,donorName);if(!pair)return species;var donor=pair.donor,prevo=pair.prevo;var baseStats=Object.assign({},species.baseStats);for(var _i21=0,_this$statNames4=this.statNames;_i21<_this$statNames4.length;_i21++){var stat=_this$statNames4[_i21];baseStats[stat]=Math.max(1,Math.min(255,species.baseStats[stat]+donor.baseStats[stat]-prevo.baseStats[stat]));}var types=species.types.slice();if(donor.types[0]!==prevo.types[0])types[0]=donor.types[0];if(donor.types[1]!==prevo.types[1])types[1]=donor.types[1]||donor.types[0];return Object.assign({},species,{baseStats:baseStats,types:types.filter(function(type,i){return!!type&&types.indexOf(type)===i;}),abilities:donor.abilities,bst:Object.values(baseStats).reduce(function(total,stat){return total+stat;},0),nfe:false,evos:[]});};_proto.getTeambuilderSpecies=function getTeambuilderSpecies(species,formatid,set){if(this.isCrossEvolution(formatid))return this.getCrossEvolutionSpecies(species,formatid,set==null?void 0:set.name);var mods=this.getTeambuilderMods(formatid);var donor=this.getTeambuilderDonor(species,formatid,set==null?void 0:set.name);if(donor&&mods.includes('inheritance'))return Object.assign({},species,{abilities:donor.abilities});if(donor&&mods.includes('franticfusions')){var baseStats=Object.assign({},species.baseStats);for(var _i23=0,_this$statNames6=this.statNames;_i23<_this$statNames6.length;_i23++){var stat=_this$statNames6[_i23];if(stat!=='hp')baseStats[stat]=Math.min(255,baseStats[stat]+Math.floor(donor.baseStats[stat]/4));}return Object.assign({},species,{baseStats:baseStats,bst:Object.values(baseStats).reduce(function(a,b){return a+b;},0)});}return this.getMixAndMegaSpecies(species,formatid,set==null?void 0:set.item);};_proto.isMixAndMega=function isMixAndMega(formatid){var format=this.formats.get(formatid);return format.gen===9&&/^gen9(?:champions)?(?:nationaldex|natdex)?mixandmega$/.test(format.id);};_proto.getTeambuilderStats=function getTeambuilderStats(species,formatid,set,team){var _team$indexOf,_this4=this;var slot=arguments.length>4&&arguments[4]!==undefined?arguments[4]:(_team$indexOf=team==null?void 0:team.indexOf(set))!=null?_team$indexOf:-1;var format=this.formats.get(formatid);if(!species.exists||format.gen!==9)return species.baseStats;var id=format.id.replace(/^gen9(?:champions)?(?:nationaldex|natdex)?/,'');if(['mixandmega','crossevolution','franticfusions'].includes(id)){return this.getTeambuilderSpecies(species,formatid,set).baseStats;}if(id==='godlygift'&&team!=null&&team.length&&slot>=0&&slot<6){var _Object$assign;team=team.map(function(member,index){return index===slot?Object.assign({},member,set,{species:species.name}):member;});var god=team.find(function(member){return _this4.getGodlyGiftDonor(member,formatid);})||team[0];if(format.isChampions&&slot===team.indexOf(god))return species.baseStats;var donor=this.getGodlyGiftDonor(god,formatid)||this.forFormat(formatid).species.get(god.species);var stat=this.statNames[slot];return Object.assign({},species.baseStats,(_Object$assign={},_Object$assign[stat]=donor.baseStats[stat],_Object$assign));}if(!['badnboosted','350cup','flipped','scalemons','tiershift','reevolution','natureswap'].includes(id)){return species.baseStats;}var stats=Object.assign({},species.baseStats);var clamp=function(value){return Math.max(1,Math.min(255,Math.floor(value)));};switch(id){case'natureswap':return this.getNatureSwapStats(stats,BattleNatures[(set==null?void 0:set.nature)||'Serious']||{});case'badnboosted':for(var _i25=0,_this$statNames8=this.statNames;_i25<_this$statNames8.length;_i25++){var _stat=_this$statNames8[_i25];if(stats[_stat]<=70)stats[_stat]=clamp(stats[_stat]*2);}break;case'350cup':if(species.bst<=350){for(var _i27=0,_this$statNames0=this.statNames;_i27<_this$statNames0.length;_i27++){var _stat2=_this$statNames0[_i27];stats[_stat2]=clamp(stats[_stat2]*2);}}break;case'flipped':return{hp:stats.spe,atk:stats.spd,def:stats.spa,spa:stats.def,spd:stats.atk,spe:stats.hp};case'scalemons':{var total=species.bst-stats.hp;for(var _i29=0,_this$statNames10=this.statNames;_i29<_this$statNames10.length;_i29++){var _stat3=_this$statNames10[_i29];if(_stat3!=='hp')stats[_stat3]=clamp(stats[_stat3]*(600-stats.hp)/total);}break;}case'tiershift':{var _window$BattleTeambui5;var boosts={UU:15,RUBL:15,RU:20,NUBL:20,NU:25,PUBL:25,PU:30,ZUBL:30,ZU:30,NFE:30,LC:30};var tiers=format.isNatDex?(_window$BattleTeambui5=window.BattleTeambuilderTable)==null||(_window$BattleTeambui5=_window$BattleTeambui5[format.isChampions?'natdexchampions':'gen9natdex'])==null?void 0:_window$BattleTeambui5.overrideTier:null;var tier=toID((tiers==null?void 0:tiers[species.id])||(tiers==null?void 0:tiers[toID(species.baseSpecies)])||species.tier).toUpperCase();var boost=boosts[tier]||0;if(!boost)break;if(boost&&set&&!format.isNatDex){if(toID(set.item)==='lightclay')boost=Math.min(boost,15);if(toID(set.item)==='quickclaw'||toID(set.ability)==='drought')boost=Math.min(boost,20);if(toID(set.item)==='damprock')boost=Math.min(boost,25);}for(var _i31=0,_this$statNames12=this.statNames;_i31<_this$statNames12.length;_i31++){var _stat4=_this$statNames12[_i31];if(_stat4!=='hp')stats[_stat4]=clamp(stats[_stat4]+boost);}break;}case'reevolution':{var dex=this.forFormat(formatid);var base=dex.species.get((Array.isArray(species.battleOnly)?species.battleOnly[0]:species.battleOnly)||species.changesFrom||species.name);var prevo=dex.species.get(species.prevo||base.prevo);if(!prevo.exists)break;for(var _i33=0,_this$statNames14=this.statNames;_i33<_this$statNames14.length;_i33++){var _stat5=_this$statNames14[_i33];stats[_stat5]=species.prevo?clamp(2*stats[_stat5]-prevo.baseStats[_stat5]):clamp(clamp(2*base.baseStats[_stat5]-prevo.baseStats[_stat5])+stats[_stat5]-base.baseStats[_stat5]);}break;}}return stats;};_proto.resolveAvatar=function resolveAvatar(avatar){if(window.BattleAvatarNumbers&&avatar in BattleAvatarNumbers){avatar=BattleAvatarNumbers[avatar];}if(avatar.startsWith('#')){return Dex.resourcePrefix+'sprites/trainers-custom/'+toID(avatar.substr(1))+'.png';}if(avatar.includes('.')){var _window$Config;if(!((_window$Config=window.Config)!=null&&_window$Config.server)){return Dex.resourcePrefix+'sprites/trainers/unknown.png';}var protocol=Config.server.port===443?'https':'http';var server=protocol+"://"+Config.server.host+":"+Config.server.port;return server+"/avatars/"+encodeURIComponent(avatar).replace(/%3F/g,'?');}return Dex.resourcePrefix+'sprites/trainers/'+Dex.sanitizeName(avatar||'unknown')+'.png';};_proto.sanitizeName=function sanitizeName(name){if(!name)return'';return(''+name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').slice(0,50);};_proto.prefs=function prefs(prop){var _window$Storage,_window$PS;return(_window$Storage=window.Storage)!=null&&_window$Storage.prefs?window.Storage.prefs(prop):(_window$PS=window.PS)==null||(_window$PS=_window$PS.prefs)==null?void 0:_window$PS[prop];};_proto.getShortName=function getShortName(name){var shortName=name.replace(/[^A-Za-z0-9]+$/,'');if(shortName.includes('(')){shortName+=name.slice(shortName.length).replace(/[^()]+/g,'').replace(/\(\)/g,'');}return shortName;};_proto.getEffect=function getEffect(name){name=(name||'').trim();if(name.substr(0,5)==='item:'){return Dex.items.get(name.substr(5).trim());}else if(name.substr(0,8)==='ability:'){return Dex.abilities.get(name.substr(8).trim());}else if(name.substr(0,5)==='move:'){return Dex.moves.get(name.substr(5).trim());}var id=toID(name);return new PureEffect(id,name);};_proto.getChampionsStat=function getChampionsStat(stat,baseStat,points){var level=arguments.length>3&&arguments[3]!==undefined?arguments[3]:50;if(stat==='hp'&&baseStat===1)return 1;if(level!==50){var value=Math.floor((2*baseStat+31+Math.max(2*points-1,0))*level/100);return value+(stat==='hp'?level+10:5);}return baseStat+points+(stat==='hp'?75:20);};_proto.getGen3Category=function getGen3Category(type){return['Fire','Water','Grass','Electric','Ice','Psychic','Dark','Dragon'].includes(type)?'Special':'Physical';};_proto.
 
 hasAbility=function hasAbility(species,ability){
 for(var i in species.abilities){
@@ -3197,7 +3220,7 @@ var el=document.createElement('script');
 el.src=path+'data/pokedex-mini-bw.js'+qs;
 document.getElementsByTagName('body')[0].appendChild(el);
 };_proto.
-loadTextData=function loadTextData(){var _this4=this;var lang=arguments.length>0&&arguments[0]!==undefined?arguments[0]:this.text.getLanguage();
+loadTextData=function loadTextData(){var _this5=this;var lang=arguments.length>0&&arguments[0]!==undefined?arguments[0]:this.text.getLanguage();
 var text=typeof BattleText==='undefined'?undefined:BattleText;
 updateTranslatedNames(lang);
 if(text!=null&&text[lang]){
@@ -3225,7 +3248,7 @@ loadScript("https://play.pokemonshowdown.com/data/text/"+lang+".js"+cachebuster)
 );
 }
 loading=loading.then(function(){return updateTranslatedNames(lang);})["catch"](function(){
-delete _this4.loadedTextData[lang];
+delete _this5.loadedTextData[lang];
 updateTranslatedNames(lang);
 });
 this.loadedTextData[lang]=loading;
@@ -3623,7 +3646,7 @@ ModdedDex=function(){
 
 
 
-function ModdedDex(modid){var _this5=this;this.gen=void 0;this.modid=void 0;this.cache={Moves:{},Items:{},Abilities:{},Species:{},Types:{}};this.pokeballs=null;this.
+function ModdedDex(modid){var _this6=this;this.gen=void 0;this.modid=void 0;this.cache={Moves:{},Items:{},Abilities:{},Species:{},Types:{}};this.pokeballs=null;this.
 
 
 
@@ -3636,7 +3659,7 @@ getBrowserLanguage:function(){return Dex.text.getBrowserLanguage();},
 languages:function(){return Dex.text.languages();},
 findLanguage:function(lang){return Dex.text.findLanguage(lang);},
 get:function(effect){var lang=arguments.length>1&&arguments[1]!==undefined?arguments[1]:Dex.text.getLanguage();
-return getTextEntry(effect,_this5.modid,_this5.gen,lang);
+return getTextEntry(effect,_this6.modid,_this6.gen,lang);
 }
 };this.
 moves={
@@ -3646,28 +3669,28 @@ if(window.BattleAliases&&id in BattleAliases){
 name=BattleAliases[id];
 id=toID(name);
 }
-if(_this5.cache.Moves.hasOwnProperty(id))return _this5.cache.Moves[id];
+if(_this6.cache.Moves.hasOwnProperty(id))return _this6.cache.Moves[id];
 
 var data=Object.assign({},Dex.moves.get(name));
 
-for(var i=Dex.gen-1;i>=_this5.gen;i--){
+for(var i=Dex.gen-1;i>=_this6.gen;i--){
 var table=window.BattleTeambuilderTable["gen"+i];
 if(id in table.overrideMoveData){
 Object.assign(data,table.overrideMoveData[id]);
 }
 }
-if(_this5.modid!=="gen"+_this5.gen){
-var _table=window.BattleTeambuilderTable[_this5.modid];
+if(_this6.modid!=="gen"+_this6.gen){
+var _table=window.BattleTeambuilderTable[_this6.modid];
 if(id in _table.overrideMoveData){
 Object.assign(data,_table.overrideMoveData[id]);
 }
 }
-if(_this5.gen<=3&&data.category!=='Status'){
+if(_this6.gen<=3&&data.category!=='Status'){
 data.category=Dex.getGen3Category(data.type);
 }
 
 var move=new Move(id,name,data);
-_this5.cache.Moves[id]=move;
+_this6.cache.Moves[id]=move;
 return move;
 }
 };this.
@@ -3679,25 +3702,25 @@ if(window.BattleAliases&&id in BattleAliases){
 name=BattleAliases[id];
 id=toID(name);
 }
-if(_this5.cache.Items.hasOwnProperty(id))return _this5.cache.Items[id];
+if(_this6.cache.Items.hasOwnProperty(id))return _this6.cache.Items[id];
 
 var data=Object.assign({},Dex.items.get(name));
 
-for(var i=Dex.gen-1;i>=_this5.gen;i--){
+for(var i=Dex.gen-1;i>=_this6.gen;i--){
 var table=window.BattleTeambuilderTable["gen"+i];
 if(id in table.overrideItemData){
 Object.assign(data,table.overrideItemData[id]);
 }
 }
-if(_this5.modid!=="gen"+_this5.gen){
-var _table2=window.BattleTeambuilderTable[_this5.modid];
+if(_this6.modid!=="gen"+_this6.gen){
+var _table2=window.BattleTeambuilderTable[_this6.modid];
 if(id in _table2.overrideItemData){
 Object.assign(data,_table2.overrideItemData[id]);
 }
 }
 
 var item=new Item(id,name,data);
-_this5.cache.Items[id]=item;
+_this6.cache.Items[id]=item;
 return item;
 }
 };this.
@@ -3709,25 +3732,25 @@ if(window.BattleAliases&&id in BattleAliases){
 name=BattleAliases[id];
 id=toID(name);
 }
-if(_this5.cache.Abilities.hasOwnProperty(id))return _this5.cache.Abilities[id];
+if(_this6.cache.Abilities.hasOwnProperty(id))return _this6.cache.Abilities[id];
 
 var data=Object.assign({},Dex.abilities.get(name));
 
-for(var i=Dex.gen-1;i>=_this5.gen;i--){
+for(var i=Dex.gen-1;i>=_this6.gen;i--){
 var table=window.BattleTeambuilderTable["gen"+i];
 if(id in table.overrideAbilityData){
 Object.assign(data,table.overrideAbilityData[id]);
 }
 }
-if(_this5.modid!=="gen"+_this5.gen){
-var _table3=window.BattleTeambuilderTable[_this5.modid];
+if(_this6.modid!=="gen"+_this6.gen){
+var _table3=window.BattleTeambuilderTable[_this6.modid];
 if(id in _table3.overrideAbilityData){
 Object.assign(data,_table3.overrideAbilityData[id]);
 }
 }
 
 var ability=new Ability(id,name,data);
-_this5.cache.Abilities[id]=ability;
+_this6.cache.Abilities[id]=ability;
 return ability;
 }
 };this.
@@ -3742,44 +3765,44 @@ id=toID(name);
 }
 var baseSpecies=Dex.species.get(originalId||name);
 id=baseSpecies.id;
-if(_this5.cache.Species.hasOwnProperty(id))return _this5.cache.Species[id];
+if(_this6.cache.Species.hasOwnProperty(id))return _this6.cache.Species[id];
 
 var data=Object.assign({},baseSpecies);
 
-for(var i=Dex.gen-1;i>=_this5.gen;i--){
+for(var i=Dex.gen-1;i>=_this6.gen;i--){
 var _table4=window.BattleTeambuilderTable["gen"+i];
 if(id in _table4.overrideSpeciesData){
 Object.assign(data,_table4.overrideSpeciesData[id]);
 }
 }
-if(_this5.modid!=="gen"+_this5.gen){
-var _table5=window.BattleTeambuilderTable[_this5.modid];
+if(_this6.modid!=="gen"+_this6.gen){
+var _table5=window.BattleTeambuilderTable[_this6.modid];
 if(id in _table5.overrideSpeciesData){
 Object.assign(data,_table5.overrideSpeciesData[id]);
 }
 }
-if(_this5.gen<3||_this5.modid==='gen7letsgo'){
+if(_this6.gen<3||_this6.modid==='gen7letsgo'){
 data.abilities={0:"No Ability"};
 }
 
-var table=window.BattleTeambuilderTable[_this5.modid];
+var table=window.BattleTeambuilderTable[_this6.modid];
 if(id in table.overrideTier)data.tier=table.overrideTier[id];
 if(!data.tier&&id.endsWith('totem')){
-data.tier=_this5.species.get(id.slice(0,-5)).tier;
+data.tier=_this6.species.get(id.slice(0,-5)).tier;
 }
 if(!data.tier&&data.baseSpecies&&toID(data.baseSpecies)!==id){
-data.tier=_this5.species.get(data.baseSpecies).tier;
+data.tier=_this6.species.get(data.baseSpecies).tier;
 }
-if(data.gen>_this5.gen)data.tier='Illegal';
+if(data.gen>_this6.gen)data.tier='Illegal';
 data.nfe=data.id==='dipplin'||!!((_data$evos=data.evos)!=null&&_data$evos.some(function(evo){
-var evoSpecies=_this5.species.get(evo);
+var evoSpecies=_this6.species.get(evo);
 return!evoSpecies.isNonstandard||evoSpecies.isNonstandard===data.isNonstandard||
 
 evoSpecies.isNonstandard==="Unobtainable";
 }));
 
 var species=new Species(id,name,data);
-_this5.cache.Species[id]=species;
+_this6.cache.Species[id]=species;
 return species;
 }
 };this.
@@ -3787,26 +3810,26 @@ return species;
 types={
 namesCache:null,
 names:function(){
-if(_this5.types.namesCache)return _this5.types.namesCache;
+if(_this6.types.namesCache)return _this6.types.namesCache;
 var names=Dex.types.names();
 if(!names.length)return[];
 var curNames=[].concat(names);
 
-if(_this5.gen<6)curNames.splice(curNames.indexOf('Fairy'),1);
-if(_this5.gen<2)curNames.splice(curNames.indexOf('Dark'),1);
-if(_this5.gen<2)curNames.splice(curNames.indexOf('Steel'),1);
-_this5.types.namesCache=curNames;
+if(_this6.gen<6)curNames.splice(curNames.indexOf('Fairy'),1);
+if(_this6.gen<2)curNames.splice(curNames.indexOf('Dark'),1);
+if(_this6.gen<2)curNames.splice(curNames.indexOf('Steel'),1);
+_this6.types.namesCache=curNames;
 return curNames;
 },
 get:function(name){
 var id=toID(name);
 name=id.substr(0,1).toUpperCase()+id.substr(1);
 
-if(_this5.cache.Types.hasOwnProperty(id))return _this5.cache.Types[id];
+if(_this6.cache.Types.hasOwnProperty(id))return _this6.cache.Types[id];
 
 var data=Object.assign({},Dex.types.get(name));
 
-for(var i=7;i>=_this5.gen;i--){
+for(var i=7;i>=_this6.gen;i--){
 var table=window.BattleTeambuilderTable["gen"+i];
 if(id in table.removeType){
 data.exists=false;
@@ -3818,7 +3841,7 @@ data=Object.assign({},data,table.overrideTypeChart[id]);
 }
 }
 
-_this5.cache.Types[id]=data;
+_this6.cache.Types[id]=data;
 return data;
 }
 };this.modid=modid;var gen=parseInt(modid.charAt(3),10);if(this.modid==='champions')gen=9;if(modid!=='champions'&&!modid.startsWith('gen')||!gen)throw new Error("Unsupported modid");this.gen=gen;}var _proto2=ModdedDex.prototype;_proto2.

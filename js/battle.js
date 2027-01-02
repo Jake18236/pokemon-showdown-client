@@ -1197,6 +1197,7 @@ Battle=function(){
 
 
 
+
 function Battle()
 
 
@@ -1208,7 +1209,7 @@ function Battle()
 
 
 
-{var _this=this;var options=arguments.length>0&&arguments[0]!==undefined?arguments[0]:{};this.scene=void 0;this.viewpointSwitched=false;this.stepQueue=void 0;this.preemptStepQueue=[];this.waitForAnimations=true;this.currentStep=0;this.seeking=null;this.activeMoveIsSpread=null;this.subscription=void 0;this.mute=false;this.messageFadeTime=300;this.messageShownTime=1;this.turnsSinceMoved=0;this.turn=-1;this.atQueueEnd=false;this.started=false;this.ended=false;this.isReplay=false;this.usesUpkeep=false;this.weather='';this.pseudoWeather=[];this.weatherTimeLeft=0;this.weatherMinTimeLeft=0;this.mySide=null;this.nearSide=null;this.farSide=null;this.p1=null;this.p2=null;this.p3=null;this.p4=null;this.pokemonControlled=0;this.sides=null;this.myPokemon=null;this.myAllyPokemon=null;this.lastMove='';this.gen=8;this.dex=Dex;this.teamPreviewCount=0;this.speciesClause=false;this.tier='';this.format=Dex.formats.get('');this.gameType='singles';this.compatMode=true;this.rated=false;this.rules={};this.isBlitz=false;this.reportExactHP=false;this.hpPercentageMod=false;this.endLastTurnPending=false;this.totalTimeLeft=0;this.graceTimeLeft=0;this.kickingInactive=false;this.id='';this.roomid='';this.hardcoreMode=false;this.ignoreNicks=!!Dex.prefs('ignorenicks');this.ignoreOpponent=!!Dex.prefs('ignoreopp');this.ignoreSpects=!!Dex.prefs('ignorespects');this.debug=void 0;this.joinButtons=false;this.autoresize=void 0;this.paused=void 0;this.
+{var _this=this;var options=arguments.length>0&&arguments[0]!==undefined?arguments[0]:{};this.scene=void 0;this.viewpointSwitched=false;this.stepQueue=void 0;this.preemptStepQueue=[];this.waitForAnimations=true;this.currentStep=0;this.seeking=null;this.activeMoveIsSpread=null;this.subscription=void 0;this.mute=false;this.messageFadeTime=300;this.messageShownTime=1;this.turnsSinceMoved=0;this.turn=-1;this.atQueueEnd=false;this.started=false;this.ended=false;this.isReplay=false;this.usesUpkeep=false;this.weather='';this.pseudoWeather=[];this.weatherTimeLeft=0;this.weatherMinTimeLeft=0;this.mySide=null;this.nearSide=null;this.farSide=null;this.p1=null;this.p2=null;this.p3=null;this.p4=null;this.pokemonControlled=0;this.sides=null;this.myPokemon=null;this.myAllyPokemon=null;this.lastMove='';this.gen=8;this.dex=Dex;this.teamPreviewCount=0;this.speciesClause=false;this.tier='';this.format=Dex.formats.get('');this.gameType='singles';this.compatMode=true;this.rated=false;this.rules={};this.isBlitz=false;this.reportExactHP=false;this.hpPercentageMod=false;this.endLastTurnPending=false;this.totalTimeLeft=0;this.graceTimeLeft=0;this.kickingInactive=false;this.id='';this.roomid='';this.hardcoreMode=false;this.ignoreNicks=!!Dex.prefs('ignorenicks');this.ignoreOpponent=!!Dex.prefs('ignoreopp');this.dataPreview=!!Dex.prefs('datapreview');this.ignoreSpects=!!Dex.prefs('ignorespects');this.debug=void 0;this.joinButtons=false;this.autoresize=void 0;this.paused=void 0;this.
 
 
 
@@ -2671,7 +2672,12 @@ _poke30.copyTypesFrom(_ofpoke1);
 }else{
 var types=Dex.sanitizeName(args[3]||'???');
 
-if(_fromeffect3.id.startsWith('format')){
+var formatTypes=kwArgs.silent&&!kwArgs.from&&(
+this.rules['Bonus Type Mod']||this.rules['Cross Evolution Mod']||
+Dex.getTeambuilderMods(this.format.id).some(function(mod){return(
+['mixandmega','crossevolution','bonustype','camomons','camove','typemons'].includes(mod));}));
+
+if(_fromeffect3.id.startsWith('format')||formatTypes){
 _poke30.moddedType=types.split('/');
 }
 _poke30.removeVolatile('typeadd');
@@ -3947,6 +3953,11 @@ this.log(['error',line]);
 }
 }
 
+if(this.dataPreview&&['switch','drag','replace','detailschange','-formechange','-mega',
+'-primal','-burst','-ability','-item','-enditem','-start','-end'].includes(args[0])){
+this.scene.updateDataPreview(this.getPokemon(args[1])||undefined);
+}
+
 
 if(nextLine.startsWith('|start')||args[0]==='start'||args[0]==='teampreview'){
 if(this.turn===-1){
@@ -3954,6 +3965,10 @@ this.turn=0;
 this.scene.updateBgm();
 }
 }
+};_proto3.
+setDataPreview=function setDataPreview(enabled){
+this.dataPreview=enabled;
+if(enabled)this.scene.updateDataPreview();
 };_proto3.
 checkActive=function checkActive(poke){
 if(!poke.side.active[poke.slot]){

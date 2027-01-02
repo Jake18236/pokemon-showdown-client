@@ -1766,6 +1766,13 @@ if(!room)return _this19.close();
 room.battle.ignoreOpponent=value;
 room.battle.resetToCurrentTurn();
 };_this19.
+handleDataPreview=function(ev){
+var enabled=ev.currentTarget.checked;
+var room=_this19.getBattleRoom();
+if(!room)return _this19.close();
+PS.prefs.set('datapreview',enabled);
+room.battle.setDataPreview(enabled);
+};_this19.
 handleIgnoreNicks=function(ev){
 var value=typeof ev==="object"?
 ev.currentTarget.checked:
@@ -1870,6 +1877,14 @@ preact.h("input",{
 checked:battleRoom.battle.ignoreOpponent,
 type:"checkbox",onChange:this.handleIgnoreOpponent}
 )," ",TL(["Ignore opponent"])
+)
+),
+preact.h("p",null,
+preact.h("label",{"class":"checkbox"},
+preact.h("input",{
+name:"datapreview",type:"checkbox",checked:battleRoom.battle.dataPreview,
+onChange:this.handleDataPreview}
+)," ",TL(["Data preview (local)"])
 )
 ),
 preact.h("p",null,

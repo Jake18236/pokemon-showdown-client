@@ -573,6 +573,12 @@ _this3.add("|html|"+buffer);
 });
 },
 
+'dp,datapreview':function(target){
+if(!this.battle)return this.errorReply(TL(["Use /dp in a battle chat."]));
+var error=this.battle.scene.showDataPreview(target);
+if(error)this.errorReply(error);
+},
+
 
 
 'play':function(){

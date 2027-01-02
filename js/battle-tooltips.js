@@ -15,6 +15,9 @@
 
 
 
+
+
+
 ModifiableValue=function(){
 
 
@@ -1676,6 +1679,72 @@ max:_callSpread(Math.max,Math,ranges.map(function(range){return range.max;}))
 };
 };_proto2.
 
+
+renderDataPreview=function renderDataPreview(pokemon,speciesName){var _window$BattleTeambui,_tierTable$overrideTi;
+var battle=this.battle;
+var name=pokemon!=null&&pokemon.volatiles.transform?pokemon.details.split(',')[0]:pokemon==null?void 0:pokemon.getSpeciesForme();
+var species=battle.dex.species.get(speciesName||name||(pokemon==null?void 0:pokemon.speciesForme)||'');
+if(!species.exists)return'';
+var set={
+species:species.name,name:(pokemon==null?void 0:pokemon.name)||species.name,
+item:(pokemon==null?void 0:pokemon.megaItem)||(pokemon==null?void 0:pokemon.item)||(pokemon==null?void 0:pokemon.prevItem)||'',teraType:pokemon==null?void 0:pokemon.teraType
+};
+var preview={
+name:set.name,item:set.item,megaItem:(pokemon==null?void 0:pokemon.megaItem)||'',prevItem:'',
+baseAbility:(pokemon==null?void 0:pokemon.baseAbility)||'',ability:(pokemon==null?void 0:pokemon.ability)||'',
+volatiles:{},getSpecies:function(){return species;}
+};
+var states=this.getSpeedSpecies(preview);
+if(Dex.getTeambuilderMods(battle.format.id).includes('godlygift')&&pokemon){
+var team=pokemon.side.pokemon.map(function(member){return{
+species:member.details.split(',')[0]||member.speciesForme,item:member.megaItem||member.item,moves:[]
+};});
+states=[Object.assign({},species,{baseStats:Dex.getTeambuilderStats(species,battle.format.id,set,
+team,pokemon.side.pokemon.indexOf(pokemon))})];
+}
+if(Dex.getTeambuilderMods(battle.format.id).includes('natureswap')){
+var natures=pokemon!=null&&pokemon.nature?[pokemon.nature]:Object.keys(BattleNatures);
+states=states.flatMap(function(state){return natures.map(function(nature){return Object.assign({},
+state,{baseStats:Dex.getNatureSwapStats(state.baseStats,BattleNatures[nature])});});});
+}
+var transformedSet=Object.assign({},set,{item:(pokemon==null?void 0:pokemon.megaItem)||''});
+var changed=Dex.getTeambuilderSpecies(species,battle.format.id,transformedSet);
+var types=Dex.getTeambuilderTypes(species,battle.format.id,transformedSet);
+if(!types.length)types=species.types;
+if(pokemon!=null&&pokemon.moddedType.length)types=pokemon.moddedType;
+var escape=BattleLog.escapeHTML;
+var tierTable=battle.format.isNatDex?(_window$BattleTeambui=
+window.BattleTeambuilderTable)==null?void 0:_window$BattleTeambui[battle.format.isChampions?'natdexchampions':'gen9natdex']:null;
+var tier=(tierTable==null||(_tierTable$overrideTi=tierTable.overrideTier)==null?void 0:_tierTable$overrideTi[species.id])||species.tier;
+var html="<li class=\"result\"><span class=\"col numcol\">"+escape(tier)+"</span>"+("<span class=\"col iconcol\"><span style=\""+
+Dex.getPokemonIcon(species.name)+"\"></span></span>")+("<span class=\"col pokemonnamecol\">"+
+escape(species.name)+"</span>")+("<span class=\"col typecol\" style=\"width:"+
+Math.max(68,types.length*34)+"px\">")+
+types.map(function(type){return Dex.getTypeIcon(type);}).join('')+'</span>';
+if(battle.gen>=3){
+var abilities=changed.abilities;
+var hidden=[abilities.H,abilities.S&&"("+abilities.S+")"].filter(Boolean);
+html+='<span style="float:left;min-height:26px">'+("<span class=\"col "+(
+abilities[1]?'twoabilitycol':'abilitycol')+"\">"+escape(abilities[0]||''))+(
+abilities[1]?"<br />"+escape(abilities[1]):'')+'</span>'+("<span class=\"col "+(
+hidden.length>1?'twoabilitycol':'abilitycol')+"\"><em>")+
+hidden.map(function(ability){return escape(ability);}).join('<br />')+'</em></span></span>';
+}
+var range=function(values){
+var min=Math.min.apply(Math,values),max=Math.max.apply(Math,values);
+return min===max?""+min:min+"\u2013"+max;
+};
+html+='<span style="float:left;min-height:26px">';
+Dex.statNames.forEach(function(stat){
+if(battle.gen===1&&stat==='spd')return;
+html+="<span class=\"col statcol\"><em>"+escape(TL.statShort[stat])+"</em><br />"+
+range(states.map(function(state){return state.baseStats[stat];}))+'</span>';
+});
+html+="<span class=\"col bstcol\"><em>BST<br />"+range(states.map(function(state){return(
+Object.values(state.baseStats).reduce(function(a,b){return a+b;},0));}))+"</em></span></span></li>";
+return"<div class=\"message\"><ul class=\"utilichart\">"+html+"<li style=\"clear:both\"></li></ul></div>";
+};_proto2.
+
 hasCustomStatRules=function hasCustomStatRules(){
 var battle=this.battle;
 var known=Dex.getTeambuilderMods(battle.format.id);
@@ -1747,7 +1816,7 @@ return candidates;
 
 speedRangeForSpecies=function speedRangeForSpecies(
 pokemon,species)
-{var _pokemon$volatiles$tr2,_window$BattleTeambui,_this6=this;var natureName=arguments.length>2&&arguments[2]!==undefined?arguments[2]:pokemon.nature;var overflowOverride=arguments.length>3?arguments[3]:undefined;
+{var _pokemon$volatiles$tr2,_window$BattleTeambui2,_this6=this;var natureName=arguments.length>2&&arguments[2]!==undefined?arguments[2]:pokemon.nature;var overflowOverride=arguments.length>3?arguments[3]:undefined;
 var tr=Math.trunc||Math.floor;
 var baseSpe=species.baseStats.spe;
 var level=((_pokemon$volatiles$tr2=pokemon.volatiles.transform)==null?void 0:_pokemon$volatiles$tr2[4])||pokemon.level;
@@ -1771,7 +1840,7 @@ minNatureMult=maxNatureMult=1;
 var natureSwap=Dex.getTeambuilderMods(this.battle.format.id).includes('natureswap');
 if(natureSwap&&minNatureMult===0.9)minNatureMult=1;
 if(natureSwap&&maxNatureMult===0.9)maxNatureMult=1;
-var formatRules=((_window$BattleTeambui=window.BattleTeambuilderTable)==null||(_window$BattleTeambui=_window$BattleTeambui.battleStatRules)==null?void 0:_window$BattleTeambui[this.battle.format.id])||[];
+var formatRules=((_window$BattleTeambui2=window.BattleTeambuilderTable)==null||(_window$BattleTeambui2=_window$BattleTeambui2.battleStatRules)==null?void 0:_window$BattleTeambui2[this.battle.format.id])||[];
 var overflow=overflowOverride!=null?overflowOverride:
 !!this.battle.rules['Overflow Stat Mod']||formatRules.includes('overflowstatmod');
 var applyNature=function(raw,nature){
